@@ -2381,8 +2381,11 @@ function drawMeasChart(){
 
 /* Preencha aqui UMA vez (vale para todos os aparelhos que receberem este arquivo),
    ou deixe vazio e preencha na tela: Início > Opções e backup > Sincronização. */
-const CLOUD_DEFAULT={projectId:"meutreino-f0fd4",apiKey:"AIzaSyCzHYIrNrbYLOfUdTc_XijOcGGzx3WbfrI",secret:"treino-kn-7h3q9x2m"};
-
+const const CLOUD_DEFAULT = {
+    projectId: "meutreino-teste",
+    apiKey: "AIzaSyC3rAZzZTocYkg8IscNhb1-8ELQaPp8_CI",
+    secret: "treino-kn-teste-2026"
+};
 function cloudCfg(){
     try{
         const c=JSON.parse(localStorage.getItem("meuTreinoCloud")||"null");
