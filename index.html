@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#d878a5"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Meu Treino">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css?v=18">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css?v=19">
 <title>Meu Treino • Fitness</title>
 </head>
 <body>
@@ -22,7 +22,8 @@
 <input id="cloudKey" placeholder="Chave da API (apiKey)" autocapitalize="off" autocomplete="off">
 <input id="cloudSecret" placeholder="Código secreto do grupo (8+ letras/números)" autocapitalize="off" autocomplete="off">
 <div class="water-actions"><button type="button" class="soft" id="cloudSave">Salvar e sincronizar</button><button type="button" class="soft" id="cloudOff">Desligar</button></div>
-<p class="muted" id="cloudStatus"></p></div><button class="setting" id="snapOpen">🕘 Pontos de restauração (voltar para uma data)</button>
+<p class="muted" id="cloudStatus"></p><p class="muted" id="appVer"></p></div><button class="setting" id="snapOpen">🕘 Pontos de restauração (voltar para uma data)</button>
+<button class="setting" id="fixNaty">🛠 Corrigir peso e medidas da Naty (rodar de novo)</button>
 <button class="setting" id="fixDup">🧹 Corrigir dados duplicados da outra pessoa</button>
 <button class="setting" id="exportData">⇩ Exportar backup JSON</button><label class="setting file-setting">⇧ Importar backup JSON<input type="file" id="importData" accept=".json,application/json"></label><button class="setting" id="resetData">↻ Restaurar ficha original</button><p class="muted">Restaurar a ficha não apaga seu histórico nem sua água.</p></div></details>
 </section>
@@ -128,5 +129,5 @@
   </div>
 </section>
 <div id="toast" role="status"></div>
-<script src="script.js?v=18"></script>
+<script src="script.js?v=19"></script>
 </body></html>
