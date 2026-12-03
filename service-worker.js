@@ -1,7 +1,6 @@
 /* Troque o número da versão sempre que atualizar os arquivos do app */
-const CACHE="meu-treino-v26
-    ";
-const ASSETS=["./","index.html","style.css","script.js","workout-plan-update.js","workout-plan-lock.js","cardio-calendar.js","manifest.json","icon-192.png","icon-512.png"];
+const CACHE="meu-treino-v27";
+const ASSETS=["./","index.html","style.css","script.js","workout-plan-update.js","workout-plan-lock.js","cardio-calendar.js","livia-profile.js","manifest.json","icon-192.png","icon-512.png"];
 
 async function addPlanUpdater(response){
     if(!response||!response.headers.get("content-type")?.includes("text/html"))return response;
@@ -9,6 +8,7 @@ async function addPlanUpdater(response){
     if(!html.includes("workout-plan-update.js"))html=html.replace(/<\/body>/i,'<script src="workout-plan-update.js?v=1"></script></body>');
     if(!html.includes("workout-plan-lock.js"))html=html.replace(/<\/body>/i,'<script src="workout-plan-lock.js?v=1"></script></body>');
     if(!html.includes("cardio-calendar.js"))html=html.replace(/<\/body>/i,'<script src="cardio-calendar.js?v=2"></script></body>');
+    if(!html.includes("livia-profile.js"))html=html.replace(/<\/body>/i,'<script src="livia-profile.js?v=1"></script></body>');
     return new Response(html,{status:response.status,statusText:response.statusText,headers:response.headers});
 }
 
