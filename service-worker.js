@@ -1,5 +1,6 @@
 /* Troque o número da versão sempre que atualizar os arquivos do app */
-const CACHE="meu-treino-v25";
+const CACHE="meu-treino-v26
+    ";
 const ASSETS=["./","index.html","style.css","script.js","workout-plan-update.js","workout-plan-lock.js","cardio-calendar.js","manifest.json","icon-192.png","icon-512.png"];
 
 async function addPlanUpdater(response){
