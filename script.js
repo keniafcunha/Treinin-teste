@@ -276,6 +276,51 @@ document.querySelectorAll("[data-profile]").forEach(b=>
 
 $("profileSwitchHome").onclick=openProfilePicker;
 
+/* ----- descanso / troca de dias (vale só para a semana atual) ----- */
+function swapPreview(){
+    const eff=effWeek(wkStart(new Date())),a=+$("swapRest").value,b=+$("swapTo").value;
+    $("swapPreview").textContent=a===b?"Escolha dois dias diferentes.":
+        !eff[b].exercises.length?`${DAYS[a]} vira descanso e "${eff[a].title}" vai para ${DAYS[b]}.`:
+        `"${eff[a].title}" e "${eff[b].title}" trocam de dia.`;
+}
+
+function openSwap(){
+    const eff=effWeek(wkStart(new Date())),t=todayIndex(),
+        opts=eff.map((w,i)=>`<option value="${i}">${DAYS[i]}${i===t?" (hoje)":""} • ${esc(w.title)}</option>`).join("");
+    $("swapRest").innerHTML=opts;
+    $("swapTo").innerHTML=opts;
+    $("swapRest").value=t;
+    let to=eff.findIndex((w,i)=>i!==t&&!w.exercises.length);
+    if(to<0)to=(t+1)%7;
+    $("swapTo").value=to;
+    swapPreview();
+    $("swapModal").classList.remove("hidden");
+}
+
+function bindSwap(){
+    $("swapBtn").onclick=openSwap;
+    $("swapClose").onclick=()=>$("swapModal").classList.add("hidden");
+    $("swapRest").onchange=$("swapTo").onchange=swapPreview;
+
+    $("swapApply").onclick=()=>{
+        const a=+$("swapRest").value,b=+$("swapTo").value;
+        if(a===b){toast("Escolha dois dias diferentes");return;}
+        const key=waterKey(wkStart(new Date()));
+        state.prefs.swaps=state.prefs.swaps||{};
+        (state.prefs.swaps[key]=state.prefs.swaps[key]||[]).push([a,b]);
+        pickedFor="";
+        save().then(()=>{$("swapModal").classList.add("hidden");render();toast("Semana atualizada ♡");});
+    };
+
+    $("swapReset").onclick=()=>{
+        const key=waterKey(wkStart(new Date()));
+        if(!(state.prefs.swaps&&state.prefs.swaps[key])){toast("Nenhuma troca nesta semana");return;}
+        delete state.prefs.swaps[key];
+        pickedFor="";
+        save().then(()=>{$("swapModal").classList.add("hidden");render();toast("Trocas desfeitas");});
+    };
+}
+
 /* ----- semanas ----- */
 const wkStart=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x;};
 const fmtDM=d=>d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});
@@ -295,18 +340,20 @@ function bestEntry(w,start){
 function renderHome(){
     const t=todayIndex(),cur=wkStart(new Date()),todayStr=new Date().toDateString();
 
-    if(pickedFor!==todayStr||!state.workouts.some(x=>x.id===pickedWorkout)){
-        pickedWorkout=state.workouts[t].id;
+    const effCur=effWeek(cur);
+
+    if(pickedFor!==todayStr||!effCur.some(x=>x.id===pickedWorkout)){
+        pickedWorkout=effCur[t].id;
         pickedFor=todayStr;
     }
 
-    $("workoutPicker").innerHTML=state.workouts.map((x,i)=>
+    $("workoutPicker").innerHTML=effCur.map((x,i)=>
         `<option value="${esc(x.id)}">${DAYS[i]}${i===t?" (hoje)":i===(t+1)%7?" (amanhã)":""} • ${esc(x.title)}</option>`
     ).join("");
     $("workoutPicker").value=pickedWorkout;
 
-    const idx=state.workouts.findIndex(x=>x.id===pickedWorkout),
-        w=state.workouts[idx];
+    const idx=effCur.findIndex(x=>x.id===pickedWorkout),
+        w=effCur[idx];
 
     document.querySelector(".hero .eyebrow").textContent=idx===t?"TREINO DO DIA":"TREINO ESCOLHIDO";
     $("todayWorkout").textContent=w.title;
@@ -353,19 +400,20 @@ function renderHome(){
     const start=new Date(cur);
     start.setDate(start.getDate()-7*weekOffset);
 
+    const effShown=effWeek(start);
     let doneCount=0,strip="";
     SHORT.forEach((d,i)=>{
         const day=new Date(start);day.setDate(day.getDate()+i);
-        const wo=state.workouts[i],
+        const wo=effShown[i],
             en=wo&&wo.exercises.length?bestEntry(wo,start):null,
             done=!!en&&(en.percent||0)>=100,
             part=!!en&&!done&&(en.percent||0)>0;
-        if(done&&i<6)doneCount++;
-        strip+=`<div class="week-day ${weekOffset===0&&i===t?"today":""} ${done?"done":""} ${part?"part":""}">${d}<b>${day.getDate()}</b><span class="wk">${done?"✓":part?"◐":i===6?"♡":""}</span></div>`;
+        if(done)doneCount++;
+        strip+=`<div class="week-day ${weekOffset===0&&i===t?"today":""} ${done?"done":""} ${part?"part":""}">${d}<b>${day.getDate()}</b><span class="wk">${done?"✓":part?"◐":(!wo||!wo.exercises.length)?"♡":""}</span></div>`;
     });
 
     $("weekStrip").innerHTML=strip;
-    $("weekCount").textContent=`${doneCount}/6 concluídos`;
+    $("weekCount").textContent=`${doneCount}/${plannedPerWeek()} concluídos`;
     $("totalSessions").textContent=state.history.filter(h=>(h.percent||0)>=100).length;
 }
 
@@ -614,7 +662,13 @@ const fmtInt=v=>Math.round(v).toLocaleString("pt-BR");
 const fmt1=v=>(Math.round(v*10)/10).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});
 const fmtVol=v=>v>=10000?(v/1000).toLocaleString("pt-BR",{maximumFractionDigits:1})+" t":fmtInt(v)+" kg";
 const plannedPerWeek=()=>state.workouts.filter(w=>w.exercises.length).length||6;
-const plannedUpToToday=()=>state.workouts.slice(0,todayIndex()+1).filter(w=>w.exercises.length).length;
+function effWeek(start){
+    const w=state.workouts.slice(0,7),
+        sw=((state.prefs||{}).swaps||{})[waterKey(start)]||[];
+    sw.forEach(p=>{const a=p[0],b=p[1];if(w[a]&&w[b])[w[a],w[b]]=[w[b],w[a]];});
+    return w;
+}
+const plannedUpToToday=()=>effWeek(wkStart(new Date())).slice(0,todayIndex()+1).filter(w=>w.exercises.length).length;
 const themeNow=()=>THEMES[activeProfile]||THEMES.friend;
 
 function progWindow(){
@@ -710,7 +764,7 @@ function buildAlerts(){
 
     /* ritmo da semana */
     const t=todayIndex(),cur=wkStart(new Date());
-    const expected=state.workouts.slice(0,t).filter(w=>w.exercises.length).length;
+    const expected=effWeek(cur).slice(0,t).filter(w=>w.exercises.length).length;
     const doneWeek=H.filter(h=>(h.percent||0)>=100&&inWeek(h,cur)).length;
     if(expected-doneWeek>=2)A.push({lvl:"warn",ic:"📅",t:`${expected-doneWeek} treinos atrás da semana`,x:`Você concluiu ${doneWeek} de ${expected} treinos que já deveriam ter acontecido esta semana.`});
     else if(t>=3&&doneWeek>=expected&&doneWeek>0)A.push({lvl:"good",ic:"✅",t:"Semana em dia",x:`${doneWeek} treino(s) concluído(s) até agora.`});
@@ -1081,7 +1135,8 @@ function renderPRs(){
 }
 
 /* ----- evolução por exercício (vários no mesmo gráfico) ----- */
-const PCOL=()=>[themeNow().dark,"#e3a03a","#2f8f5b","#5a8fd6","#c0556f"];
+const PCOL=()=>[themeNow().dark,"#e3a03a","#2f8f5b","#5a8fd6","#c0556f","#8e5bd0","#13a8a8","#d9622b","#7a8b2f","#c2478f","#4c6ef5","#8d6e4b"];
+const PROG_MAX=12;
 
 function fillProgressExercises(){
     const names=[...(progressGroups[$("progressGroup").value]||[])];
@@ -1093,7 +1148,7 @@ function fillProgressExercises(){
 function renderExChips(names){
     const cols=PCOL();
     $("exSelected").innerHTML=progSel.length?progSel.map((n,i)=>
-        `<span class="selchip" style="--c:${cols[i%5]}"><i></i>${esc(n)}<button type="button" data-rm="${esc(n)}" aria-label="Remover">×</button></span>`
+        `<span class="selchip" style="--c:${cols[i%cols.length]}"><i></i>${esc(n)}<button type="button" data-rm="${esc(n)}" aria-label="Remover">×</button></span>`
     ).join(""):`<span class="muted">Nenhum exercício escolhido.</span>`;
 
     $("exChips").innerHTML=names.map(n=>
@@ -1109,7 +1164,7 @@ $("exChips").onclick=e=>{
     const n=b.dataset.n;
     if(progSel.includes(n))progSel=progSel.filter(x=>x!==n);
     else{
-        if(progSel.length>=5){toast("Máximo de 5 exercícios no mesmo gráfico");return;}
+        if(progSel.length>=PROG_MAX){toast(`Máximo de ${PROG_MAX} exercícios no mesmo gráfico`);return;}
         progSel.push(n);
     }
     progSelInit=true;
@@ -1139,7 +1194,7 @@ function drawChart(){
         let run=-Infinity;
         all.forEach((s,k)=>{s.pr=k>0&&s.maxW>run+1e-9;run=Math.max(run,s.maxW);});
         const pts=progPeriod==="all"?all:all.filter(s=>s.date>=win.start);
-        return {name,col:cols[i%5],all,pts,i};
+        return {name,col:cols[i%cols.length],all,pts,i};
     });
 
     const dayKeys=[...new Set(series.flatMap(s=>s.pts.map(p=>waterKey(p.date))))].sort(),
@@ -1175,7 +1230,7 @@ function drawChart(){
         const k=waterKey(p.date),cx=px(k),cy=y(p.maxW);
         if(p.pr){x.strokeStyle="#e3a03a";x.lineWidth=2.5;x.beginPath();x.arc(cx,cy,8,0,7);x.stroke();}
         x.fillStyle=s.col;x.beginPath();x.arc(cx,cy,4.5,0,7);x.fill();
-        x.fillStyle="#332a30";x.fillText(fmt1(p.maxW),cx,s.i%2===0?cy-12:cy+18);
+        if(series.length<=4||p===s.pts[s.pts.length-1]){x.fillStyle="#332a30";x.fillText(fmt1(p.maxW),cx,s.i%2===0?cy-12:cy+18);}
     }));
 
     wrap.scrollLeft=wrap.scrollWidth;
@@ -1284,8 +1339,37 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)remTick();
 const waterTotal=key=>(state.water[key]||[]).reduce((a,b)=>a+b,0);
 
 /* Liga os botões da aba Água (o HTML está no index.html) */
+let waterSel=null;
+
 function bindWater(){
     if(!$("water"))return;
+
+    waterSel=waterKey();
+
+    $("waterPrev").onclick=()=>{
+        const d=keyToDate(waterSel);d.setDate(d.getDate()-1);
+        waterSel=waterKey(d);renderWater();
+    };
+    $("waterNext").onclick=()=>{
+        if(waterSel>=waterKey())return;
+        const d=keyToDate(waterSel);d.setDate(d.getDate()+1);
+        waterSel=waterKey(d);renderWater();
+    };
+    $("waterWeek").onclick=ev=>{
+        const b=ev.target.closest("[data-wd]");
+        if(b){waterSel=b.dataset.wd;renderWater();}
+    };
+    $("waterSetTotal").onclick=()=>{
+        const cur=waterTotal(waterSel),
+            raw=prompt(`Total de água de ${keyBR(waterSel)} (em ml, ex.: 3000):`,cur||"");
+        if(raw===null)return;
+        const v=Math.round(+String(raw).replace(",","."));
+        if(!(v>=0&&v<=20000)){toast("Informe um total entre 0 e 20000 ml");return;}
+        if(v===0)delete state.water[waterSel];
+        else state.water[waterSel]=[v];
+        save().then(renderWater);
+        toast(`Água de ${keyBR(waterSel)}: ${v} ml`);
+    };
 
     document.querySelectorAll("[data-water]").forEach(b=>
         b.onclick=()=>addWater(+b.dataset.water)
@@ -1297,7 +1381,7 @@ function bindWater(){
     };
 
     $("waterUndo").onclick=()=>{
-        const key=waterKey(),
+        const key=waterSel,
             list=state.water[key]||[];
 
         if(!list.length){toast("Nada para desfazer");return;}
@@ -1329,20 +1413,28 @@ function addWater(ml){
         return;
     }
 
-    const key=waterKey();
+    const key=waterSel||waterKey();
     (state.water[key]=state.water[key]||[]).push(ml);
 
     save().then(renderWater);
 
     const goal=state.prefs.waterGoal||2000;
-    toast(waterTotal(key)>=goal?"Meta de hoje batida! 🎉":`+${ml} ml registrados`);
+    toast(waterTotal(key)>=goal?"Meta do dia batida! 🎉":`+${ml} ml registrados`);
 }
 
 function renderWater(){
     if(!$("water"))return;
 
+    if(!waterSel||waterSel>waterKey())waterSel=waterKey();
+
+    const tk=waterKey(),yd=new Date();
+    yd.setDate(yd.getDate()-1);
+    $("waterDayLabel").textContent=waterSel===tk?"Hoje":waterSel===waterKey(yd)?"Ontem":
+        keyToDate(waterSel).toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"});
+    $("waterNext").disabled=waterSel>=tk;
+
     const goal=state.prefs.waterGoal||2000,
-        total=waterTotal(waterKey()),
+        total=waterTotal(waterSel),
         pct=Math.round(total/goal*100);
 
     $("waterTotal").textContent=total;
@@ -1359,11 +1451,11 @@ function renderWater(){
         const d=new Date();
         d.setDate(d.getDate()-i);
 
-        const t=waterTotal(waterKey(d)),
+        const kd=waterKey(d),t=waterTotal(kd),
             h=Math.min(100,Math.round(t/goal*100));
 
         html+=`
-            <div class="water-day ${t>=goal?"goal":""}" title="${t} ml">
+            <div class="water-day ${t>=goal?"goal":""} ${kd===waterSel?"sel":""}" data-wd="${kd}" title="${t} ml">
                 <div class="col"><i style="height:${h}%"></i></div>
                 ${SHORT[(d.getDay()+6)%7]}
                 <b>${t>=1000?(t/1000).toFixed(1)+"L":t}</b>
@@ -1411,6 +1503,24 @@ function bindWeight(){
         if(!b||b.disabled)return;
         weightSel=b.dataset.day;
         renderWeight();
+    };
+
+    $("weightList").onclick=ev=>{
+        const e=ev.target.closest("[data-wedit]"),d=ev.target.closest("[data-wdel]");
+        if(e){
+            const k=e.dataset.wedit,dt=keyToDate(k);
+            weightSel=k;
+            weightView={y:dt.getFullYear(),m:dt.getMonth()};
+            renderWeight();
+            $("weightInput").scrollIntoView({behavior:"smooth",block:"center"});
+            $("weightInput").focus();
+        }else if(d){
+            const k=d.dataset.wdel;
+            if(!confirm(`Excluir o peso de ${keyBR(k)} (${fmtKg(state.weight[k])} kg)?`))return;
+            delete state.weight[k];
+            save().then(renderWeight);
+            toast("Peso excluído");
+        }
     };
 
     $("weightSave").onclick=()=>{
@@ -1533,7 +1643,16 @@ function renderWeight(){
     $("weightInput").value=state.weight[weightSel]!=null?fmtKg(state.weight[weightSel]):"";
 
     drawWeightChart();
+    renderWeightList();
     renderMeasures();
+}
+
+function renderWeightList(){
+    if(!$("weightList"))return;
+    const keys=Object.keys(state.weight||{}).sort().reverse();
+    $("weightList").innerHTML=keys.length?keys.map(k=>
+        `<div class="meas-item"><div><b>${keyToDate(k).toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric"})}</b><span>${fmtKg(state.weight[k])} kg</span></div><div class="wr-btn" style="display:flex;gap:6px"><button type="button" class="soft" data-wedit="${k}" aria-label="Editar">✎ Editar</button><button type="button" class="soft" data-wdel="${k}" aria-label="Excluir">🗑</button></div></div>`
+    ).join(""):`<p class="muted">Nenhum peso registrado ainda.</p>`;
 }
 
 function drawWeightChart(){
@@ -1696,8 +1815,8 @@ function renderSession(){
             ${logs.map((s,i)=>`
                 <div class="set-row ${s.done?"done":s.skipped?"skipped":""}">
                     <label>${i+1}</label>
-                    <input type="number" min="0" step="0.5" placeholder="0" value="${esc(s.weight)}" data-weight="${i}">
-                    <input type="number" min="0" placeholder="—" value="${esc(s.reps)}" data-reps="${i}">
+                    <input type="number" min="0" step="0.5" placeholder="0" value="${esc(s.weight)}" data-weight="${i}" enterkeyhint="next">
+                    <input type="number" min="0" placeholder="—" value="${esc(s.reps)}" data-reps="${i}" enterkeyhint="next">
                     <div class="set-btns"><button type="button" class="sb ok ${s.done?"on":""}" data-done="${i}" aria-label="Feito" title="Feito">${s.done?"✓":""}</button><button type="button" class="sb no ${s.skipped?"on":""}" data-skip="${i}" aria-label="Não realizado" title="Não realizado">${s.skipped?"✕":""}</button></div>
                 </div>
             `).join("")}
@@ -2595,7 +2714,7 @@ window.addEventListener("focus",()=>syncNow());
 /* =========================================
    PONTOS DE RESTAURAÇÃO (1 por dia, neste aparelho) E CORREÇÃO DE DUPLICADOS
    ========================================= */
-const APP_VERSION="v19";
+const APP_VERSION="v21";
 const SNAP_KEEP=20;
 const clone=o=>JSON.parse(JSON.stringify(o));
 
@@ -2848,6 +2967,17 @@ function bindCloud(){
 
 const DUMBBELL='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>';
 
+$("exerciseSession").addEventListener("keydown",e=>{
+    if(e.key!=="Enter"||!e.target.matches("input[data-weight],input[data-reps]"))return;
+    e.preventDefault();
+    const list=[...$("exerciseSession").querySelectorAll("input[data-weight],input[data-reps]")],
+        i=list.indexOf(e.target);
+    if(i>=0&&i<list.length-1){
+        list[i+1].focus();
+        if(list[i+1].select)list[i+1].select();
+    }else e.target.blur();
+});
+
 /* INICIALIZAÇÃO DO APLICATIVO */
 
 (async()=>{
@@ -2855,6 +2985,7 @@ const DUMBBELL='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stro
     bindWeight();
     bindRem();
     bindMeasures();
+    bindSwap();
 
     $("workoutPicker").onchange=()=>{pickedWorkout=$("workoutPicker").value;renderHome();};
     $("weekSelect").onchange=()=>{weekOffset=+$("weekSelect").value;renderHome();};
