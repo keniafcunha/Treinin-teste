@@ -254,7 +254,7 @@ async function selectProfile(profile){
     state.owner=activeProfile;
     ownState=state;
     await takeSnapshot();
-    await applyDataFixes();
+    try{await fixNatyData(false);}catch(e){}
     profileConfirmed=true;
     viewing=false;
     fichaSig=fsig(state.workouts);
@@ -2389,6 +2389,7 @@ function payload(s){
         prefs:s.prefs||{},
         deleted:[...new Set(s.deleted||[])].sort(),
         owner:s.owner||undefined,
+        fixAt:s.fixAt||undefined,
         updatedAt:s.updatedAt||0
     };
 }
@@ -2397,7 +2398,7 @@ function payload(s){
 function mergeInto(t,r){
     if(!r)return false;
     if(r.owner&&t.owner&&r.owner!==t.owner)return false;
-    const sig=()=>stable([t.history,t.water,t.weight,t.measures,t.prefs,t.deleted,t.updatedAt]);
+    const sig=()=>stable([t.history,t.water,t.weight,t.measures,t.prefs,t.deleted,t.updatedAt,t.fixAt]);
     const before=sig();
 
     const del=[...new Set([...(t.deleted||[]),...(r.deleted||[])])].sort();
@@ -2412,9 +2413,11 @@ function mergeInto(t,r){
     const ds=new Set(del);
     t.history=[...m.values()].filter(h=>!ds.has(h.id)).sort(histSort);
 
-    if((r.updatedAt||0)>(t.updatedAt||0)){
+    const rf=r.fixAt||0,tf=t.fixAt||0;
+    if(rf>tf||(rf===tf&&(r.updatedAt||0)>(t.updatedAt||0))){
         ["water","weight","measures","prefs"].forEach(k=>{if(r[k])t[k]=r[k];});
-        t.updatedAt=r.updatedAt;
+        t.updatedAt=Math.max(r.updatedAt||0,t.updatedAt||0);
+        t.fixAt=rf;
     }
     return sig()!==before;
 }
@@ -2592,6 +2595,7 @@ window.addEventListener("focus",()=>syncNow());
 /* =========================================
    PONTOS DE RESTAURAÇÃO (1 por dia, neste aparelho) E CORREÇÃO DE DUPLICADOS
    ========================================= */
+const APP_VERSION="v19";
 const SNAP_KEEP=20;
 const clone=o=>JSON.parse(JSON.stringify(o));
 
@@ -2626,24 +2630,35 @@ async function takeSnapshot(tag){
     }catch(e){}
 }
 
-/* Correção única (por aparelho): perfil da Naty recebeu peso/medidas da Kenia por engano.
-   Remove só o que é IDÊNTICO ao da Kenia e registra o peso de 26/11 = 78,4 kg. */
-async function applyDataFixes(){
-    const FIX="fix_naty_peso_v1";
-    if(activeProfile!=="friend"||viewing||await idbGet(FIX))return;
+/* Correção do perfil da Naty: remove peso/medidas IDÊNTICOS aos da Kenia e registra 26/11 = 78,4 kg.
+   Roda sozinha 1 vez por aparelho e também pelo botão em Opções (manual, ignora o "já rodou"). */
+async function fixNatyData(manual){
+    if(activeProfile!=="friend"){
+        if(manual)alert("Escolha o perfil da Naty (Início > Trocar) e use este botão de novo.");
+        return;
+    }
+    if(viewing){if(manual)alert("Volte para \"Meus dados\" primeiro.");return;}
 
-    let other=await readProfile("admin");
+    const FIX="fix_naty_peso_v1";
+    if(!manual&&await idbGet(FIX))return;
+
+    let other=await readProfile("admin"),src="cópia deste aparelho";
     if(cloudOn()){
         try{
             const r=await cloudGet("perfil_admin");
-            if(r&&(!r.obj.owner||r.obj.owner==="admin"))other=r.obj;
+            if(r&&(!r.obj.owner||r.obj.owner==="admin")){other=r.obj;src="nuvem";}
         }catch(e){
-            if(!other)return;   /* sem internet e sem cópia local: tenta de novo na próxima abertura */
+            if(!other){
+                if(manual)alert("Sem internet e sem cópia local para comparar. Tente de novo com internet.");
+                return;
+            }
         }
     }
 
+    if(manual)await takeSnapshot("pre"+Date.now());
+
     const ow=(other&&other.weight)||{},om=(other&&other.measures)||{};
-    let nw=0,nm=0;
+    let nw=0,nm=0,goalRemoved=false;
 
     state.weight=state.weight||{};
     state.measures=state.measures||{};
@@ -2655,15 +2670,33 @@ async function applyDataFixes(){
     Object.keys(state.measures).forEach(k=>{
         if(om[k]&&stable(om[k])===stable(state.measures[k])){delete state.measures[k];nm++;}
     });
-    if(other&&other.prefs&&state.prefs.weightGoal!=null&&other.prefs.weightGoal===state.prefs.weightGoal)
-        delete state.prefs.weightGoal;
+    if(other&&other.prefs&&state.prefs.weightGoal!=null&&other.prefs.weightGoal===state.prefs.weightGoal){
+        delete state.prefs.weightGoal;goalRemoved=true;
+    }
 
-    if(state.weight["2026-11-26"]===undefined)state.weight["2026-11-26"]=78.4;
+    const had=state.weight["2026-11-26"];
+    if(had===undefined)state.weight["2026-11-26"]=78.4;
 
-    state.updatedAt=Date.now();
+    state.owner="friend";
+    state.fixAt=Date.now();
+    state.updatedAt=state.fixAt;
     await saveLocal();
     await idbPut(FIX,Date.now());
-    toast(`Perfil ajustado: ${nw} peso(s) e ${nm} medição(ões) duplicados removidos; peso de 26/11 = 78,4 kg.`);
+
+    let push="Sem internet/nuvem: será enviado na próxima sincronização.";
+    if(cloudOn()){
+        try{
+            const rf=await cloudGet("perfil_friend");
+            if(rf)mergeInto(state,rf.obj);
+            await saveLocal();
+            await cloudPut("perfil_friend",stable(payload(state)));
+            push="Enviado para a nuvem ✓";
+        }catch(e){push="Não consegui enviar agora ("+(e&&e.message||"rede")+"). Será enviado na próxima sincronização.";}
+    }
+
+    const msg=`Correção aplicada (comparação com a ${src}):\n• ${nw} peso(s) duplicado(s) removido(s)\n• ${nm} medição(ões) duplicada(s) removida(s)\n${goalRemoved?"• meta de peso final duplicada removida\n":""}• peso de 26/11: ${had===undefined?"78,4 kg registrado":fmtKg(had)+" kg (já existia, mantido)"}\n${push}`;
+    if(manual){alert(msg);render();}
+    else toast(`Perfil ajustado: ${nw} peso(s) e ${nm} medição(ões) duplicados removidos.`);
 }
 
 async function openSnapList(){
@@ -2786,6 +2819,8 @@ function bindCloud(){
     $("snapClose").onclick=()=>$("snapModal").classList.add("hidden");
     $("snapListBody").onclick=e=>{const b=e.target.closest("[data-snap]");if(b)restoreSnap(b.dataset.snap);};
     $("fixDup").onclick=fixDuplicates;
+    $("fixNaty").onclick=()=>fixNatyData(true);
+    $("appVer").textContent="Versão do app: "+APP_VERSION;
 
     $("cloudSave").onclick=()=>{
         const cfg={
