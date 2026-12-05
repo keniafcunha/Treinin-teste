@@ -1,16 +1,72 @@
 const DAYS=["Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado","Domingo"],SHORT=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
 
-const seed=[
-["Segunda-feira","Treino A: Quadríceps + glúteos","Quadríceps e glúteos",[["Hack Squat", "Quadríceps", "Hack squat", 3, "10–12"],["Leg Press", "Quadríceps", "Leg press", 3, "10–12"],["Cadeira Extensora", "Quadríceps", "Máquina", 3, "12–15"],["Hack Squat Invertido", "Glúteos/Quadríceps", "Hack squat", 3, "10–12"],["Agachamento Búlgaro", "Quadríceps/Glúteos", "Halteres", 3, "10–12"],["Glúteo no Cabo", "Glúteos", "Cabo", 3, "12–15"],["Cadeira Adutora", "Adutores", "Máquina", 3, "12–15"],["Prancha", "Abdominal", "Peso corporal", 3, "30–45 s"]]],
-["Terça-feira","Treino B: Costas + ombros","Costas e ombros",[["Remada Curvada", "Costas", "Barra", 3, "10–12"],["Puxada Alta Frente", "Costas", "Polia", 3, "10–12"],["Remada Unilateral", "Costas", "Halter", 3, "10–12"],["Face Pull", "Costas/Deltoide posterior", "Cabo", 3, "15–20"],["Desenvolvimento com Halteres", "Ombros", "Halteres", 3, "10–12"],["Elevação Lateral", "Ombros", "Halteres", 3, "12–15"],["Prancha lateral", "Abdominal", "Peso corporal", 3, "30–45 s por lado"]]],
-["Quarta-feira","Treino C: Posteriores + glúteos","Posteriores e glúteos",[["Stiff", "Posteriores/Glúteos", "Barra ou halteres", 3, "10–12"],["Mesa Flexora", "Posteriores", "Máquina", 3, "12–15"],["Flexora Sentada", "Posteriores", "Máquina", 3, "12–15"],["Elevação Pélvica", "Glúteos", "Peso corporal/halter", 3, "10–12"],["Coice no Cabo", "Glúteos", "Cabo", 3, "12–15"],["Panturrilha em Pé", "Panturrilhas", "Máquina", 4, "15–20"],["Abdominal Elevação de Pernas no solo", "Abdominal", "Peso corporal", 3, "12–15"]]],
-["Quinta-feira","Treino D: Tríceps + peito + bíceps","Tríceps, peito e bíceps",[["Supino Inclinado", "Peito", "Halteres ou máquina", 3, "10–12"],["Voador", "Peito", "Máquina", 3, "12–15"],["Tríceps na Polia", "Tríceps", "Polia", 3, "10–12"],["Tríceps Francês", "Tríceps", "Halter", 3, "10–12"],["Rosca Direta", "Bíceps", "Barra", 3, "10–12"],["Rosca Martelo", "Bíceps", "Halteres", 3, "10–12"],["Abdominal bicicleta", "Abdominal", "Peso corporal", 3, "30–45 s por lado"]]],
-["Sexta-feira","Treino E: Pernas completas","Pernas completas",[["Agachamento Smith", "Quadríceps", "Smith", 3, "10–12"],["Afundo", "Quadríceps/Glúteos", "Peso livre", 3, "10–12"],["Prensa Unilateral", "Quadríceps/Posteriores", "Leg press", 3, "10–12"],["Flexora Sentada", "Posteriores", "Máquina", 3, "12–15"],["Agachamento Sumô", "Quadríceps/Glúteos", "Halter ou barra", 3, "10–12"],["Cadeira Abdutora", "Glúteos/Abdutores", "Máquina", 3, "15–20"],["Abdominal Crunch", "Abdominal", "Peso corporal", 3, "20–30"]]],
-["Sábado","Treino F: Superiores completos","Superiores completos",[["Remada Baixa", "Costas", "Cabo", 3, "10–12"],["Pulldown Neutro", "Costas", "Polia", 3, "12–15"],["Crucifixo", "Peito", "Halteres", 3, "12–15"],["Elevação Lateral", "Ombros", "Halteres", 3, "12–15"],["Elevação Frontal", "Ombros", "Halteres", 3, "12–15"],["Rosca Concentrada", "Bíceps", "Halter", 3, "10–12"],["Tríceps Coice", "Tríceps", "Halter", 3, "12–15"],["Abdominal Escalada", "Abdominal", "Peso corporal", 3, "30–45 s"]]],
-["Domingo","Descanso / Recuperação","Recuperação",[]]
+const seed = [
+  ["Segunda-feira", "Treino A: Quadríceps + glúteos", "Quadríceps e glúteos", [
+    ["Agachamento no Smith", "Quadríceps", "Smith", 3, "10–12"],
+    ["Leg Press 45", "Quadríceps", "Leg press", 3, "10–12"],
+    ["Cadeira Extensora", "Quadríceps", "Máquina", 3, "12–15"],
+    ["Abdução de Quadril na Polia", "Glúteos/Abdutores", "Polia", 3, "12–15"],
+    ["Cadeira Adutora", "Adutores", "Máquina", 3, "12–15"],
+    ["Agachamento Hack Vertical Reverso na Máquina", "Quadríceps/Glúteos", "Máquina", 3, "10–12"],
+    ["Abdominal Supra no Solo", "Abdominal", "Peso corporal", 3, "12–15"]
+  ]],
+
+  ["Terça-feira", "Treino B: Costas + ombros", "Costas e ombros", [
+    ["Puxada Aberta (Pegada Pronada)", "Costas", "Polia", 3, "10–12"],
+    ["Remada Baixa Sentada (Pegada Neutra)", "Costas", "Cabo", 3, "10–12"],
+    ["Remada Cavalinho", "Costas", "Máquina", 3, "10–12"],
+    ["Puxada com Triângulo (Pegada Neutra)", "Costas", "Polia", 3, "10–12"],
+    ["Desenvolvimento Sentado com Halteres", "Ombros", "Halteres", 3, "10–12"],
+    ["Elevação Lateral com Halteres", "Ombros", "Halteres", 3, "12–15"],
+    ["Prancha Frontal", "Abdominal", "Peso corporal", 3, "30–45 s"]
+  ]],
+
+  ["Quarta-feira", "Treino C: Posteriores + glúteos", "Posteriores e glúteos", [
+    ["Stiff com Barra", "Posteriores/Glúteos", "Barra", 3, "10–12"],
+    ["Mesa Flexora", "Posteriores", "Máquina", 3, "12–15"],
+    ["Flexão de Joelho em Pé", "Posteriores", "Máquina", 3, "12–15"],
+    ["Elevação Pélvica na Máquina", "Glúteos", "Máquina", 3, "10–12"],
+    ["Agachamento Sumô com Kettlebell no Step", "Glúteos/Quadríceps", "Kettlebell", 3, "10–12"],
+    ["Panturrilha no Hack", "Panturrilhas", "Hack", 4, "15–20"],
+    ["Flexão Lateral de Tronco no Banco Romano", "Abdominal/Oblíquos", "Banco Romano", 3, "12–15"]
+  ]],
+
+  ["Quinta-feira", "Treino D: Tríceps + peito + bíceps", "Tríceps, peito e bíceps", [
+    ["Crucifixo Peitoral na Máquina", "Peito", "Máquina", 3, "12–15"],
+    ["Supino Inclinado na Máquina", "Peito", "Máquina", 3, "10–12"],
+    ["Tríceps na Polia com Barra Reta", "Tríceps", "Polia", 3, "10–12"],
+    ["Tríceps Francês na Polia com Corda", "Tríceps", "Polia", 3, "10–12"],
+    ["Rosca Direta na Polia Baixa com Barra Reta", "Bíceps", "Polia", 3, "10–12"],
+    ["Rosca Martelo na Polia com Corda", "Bíceps", "Polia", 3, "10–12"],
+    ["Canivete Abdominal", "Abdominal", "Peso corporal", 3, "12–15"]
+  ]],
+
+  ["Sexta-feira", "Treino E: Pernas completas", "Pernas completas", [
+    ["Agachamento Hack na Máquina", "Quadríceps", "Hack", 3, "10–12"],
+    ["Avanço", "Quadríceps/Glúteos", "Peso livre", 3, "10–12"],
+    ["Extensão de Quadril na Polia Baixa", "Glúteos", "Polia", 3, "12–15"],
+    ["Cadeira Abdutora", "Glúteos/Abdutores", "Máquina", 3, "15–20"],
+    ["Leg Press Sentado", "Quadríceps/Posteriores", "Máquina", 3, "10–12"],
+    ["Cadeira Flexora", "Posteriores", "Máquina", 3, "12–15"],
+    ["Panturrilha no Leg Press Horizontal", "Panturrilhas", "Leg press", 4, "15–20"],
+    ["Hiperextensão Lombar", "Lombar/Glúteos", "Banco Romano", 3, "12–15"]
+  ]],
+
+  ["Sábado", "Treino F: Superiores completos + cardio", "Superiores completos", [
+    ["Remada Baixa Sentada (Pegada Pronada)", "Costas", "Cabo", 3, "10–12"],
+    ["Crucifixo Inverso na Máquina", "Costas/Deltoide posterior", "Máquina", 3, "12–15"],
+    ["Elevação Frontal com Halteres", "Ombros", "Halteres", 3, "12–15"],
+    ["Rosca Martelo com Halteres", "Bíceps", "Halteres", 3, "10–12"],
+    ["Rosca Alternada com Halteres", "Bíceps", "Halteres", 3, "10–12"],
+    ["Tríceps Testa Corda na Polia", "Tríceps", "Polia", 3, "10–12"],
+    ["Tríceps Francês com Halter", "Tríceps", "Halter", 3, "10–12"],
+    ["Abdominal com Toque Alternado no Calcanhar", "Abdominal/Oblíquos", "Peso corporal", 3, "12–15 por lado"]
+  ]],
+
+  ["Domingo", "Descanso / Recuperação", "Recuperação", []]
 ];
 
-const FICHA_VERSION=2;
+const FICHA_VERSION=3;
 
 /* =========================================
    TEMAS POR PERFIL
@@ -276,7 +332,7 @@ document.querySelectorAll("[data-profile]").forEach(b=>
 
 $("profileSwitchHome").onclick=openProfilePicker;
 
-/* ----- Descanso / troca de dias (vale só para a semana atual) ----- */
+/* ----- descanso / troca de dias (vale só para a semana atual) ----- */
 function swapPreview(){
     const eff=effWeek(wkStart(new Date())),a=+$("swapRest").value,b=+$("swapTo").value;
     $("swapPreview").textContent=a===b?"Escolha dois dias diferentes.":
@@ -336,6 +392,65 @@ function bestEntry(w,start){
     return state.history.filter(h=>sameW(h,w)&&inWeek(h,start))
         .sort((a,b)=>(b.percent||0)-(a.percent||0))[0];
 }
+
+/* ----- cardio (aparece na página inicial) ----- */
+const CIRCUITO=["Polichinelo — 3 × 40","Agachamento com Salto — 3 × 15","Skipping Joelho Alto — 3 × 45 s"];
+const CARDIO=[
+    {t:"Escada",d:"15 a 20 min • velocidade 3, 4, 5 alternada"},
+    {t:"Bike",d:"15 min"},
+    {t:"Funcional",d:"Circuito",items:CIRCUITO},
+    {t:"Escada",d:"15 a 20 min • velocidade 3, 4, 5 alternada"},
+    {t:"Bike",d:"15 min"},
+    {t:"Funcional",d:"Circuito",items:CIRCUITO},
+    null
+];
+
+function renderCardio(idx,cur){
+    let card=$("cardioCard");
+    if(!card){
+        card=document.createElement("div");
+        card.id="cardioCard";
+        card.className="cardio-card";
+        document.querySelector("#home .hero").insertAdjacentElement("afterend",card);
+        card.onclick=e=>{
+            const b=e.target.closest("[data-cardio]");
+            if(!b||viewing)return;
+            const k=b.dataset.cardio,c=(state.prefs.cardio=state.prefs.cardio||{});
+            if(c[k])delete c[k];else c[k]=true;
+            save().then(render);
+            toast(c[k]?"Cardio feito! 🔥":"Cardio desmarcado");
+        };
+    }
+
+    const c=CARDIO[idx],done=(state.prefs&&state.prefs.cardio)||{},
+        d=new Date(cur);d.setDate(d.getDate()+idx);
+    const key=waterKey(d);
+    let weekDone=0;
+    CARDIO.forEach((x,i)=>{if(x){const dd=new Date(cur);dd.setDate(dd.getDate()+i);if(done[waterKey(dd)])weekDone++;}});
+
+    card.innerHTML=!c?
+        `<small>CARDIO • ${DAYS[idx]}</small><p class="cardio-d">Sem cardio programado neste dia.</p>`:
+        `<div class="cardio-top"><div><small>CARDIO • ${DAYS[idx]}</small><h3>${esc(c.t)}</h3></div><button type="button" class="soft ${done[key]?"on":""}" data-cardio="${key}">${done[key]?"✓ Feito":"Marcar feito"}</button></div>
+        <p class="cardio-d">${esc(c.d)}</p>${c.items?`<ul>${c.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+        <p class="muted">Cardio da semana: ${weekDone}/6 dias</p>`;
+}
+
+(function addExtraStyles(){
+    const s=document.createElement("style");
+    s.textContent=`
+        .lastload{margin:-8px 0 14px;font-size:12px;color:var(--deeper);background:var(--softer);border-radius:10px;padding:8px 10px}
+        .lastload.none{color:var(--muted)}
+        .cardio-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:15px;margin:14px 0 0;box-shadow:var(--shadow)}
+        .cardio-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+        .cardio-top h3{font-size:18px;margin-top:2px}
+        .cardio-top .soft.on{background:#2f8f5b;color:#fff}
+        .cardio-d{margin:8px 0 4px;font-size:13px;color:var(--ink)}
+        .cardio-card ul{margin:4px 0 8px;padding-left:20px;font-size:13px}
+        .cardio-card .muted{margin:6px 0 0}
+        body.viewing [data-cardio]{display:none!important}
+    `;
+    document.head.appendChild(s);
+})();
 
 function renderHome(){
     const t=todayIndex(),cur=wkStart(new Date()),todayStr=new Date().toDateString();
@@ -414,6 +529,7 @@ function renderHome(){
     });
 
     $("weekStrip").innerHTML=strip;
+    renderCardio(idx,cur);
     $("weekCount").textContent=`${doneCount}/${plannedPerWeek()} concluídos`;
     $("totalSessions").textContent=state.history.filter(h=>(h.percent||0)>=100).length;
 }
@@ -1740,6 +1856,25 @@ function render(){
    SESSÃO DE TREINO
    ========================================= */
 
+/* série pertence ao exercício só se id E nome batem (a ficha nova reaproveita ids antigos) */
+const sameEx=(s,e)=>s.exerciseId===e.id&&(!s.name||s.name===e.name);
+
+/* última carga: dia mais recente com série feita; no mesmo dia vale a maior carga */
+function lastLoad(name){
+    let best=null;
+    state.history.forEach(h=>{
+        if(session&&h.id===session.historyId)return;
+        const k=waterKey(hDate(h));
+        (h.sets||[]).forEach(s=>{
+            if(s.name!==name||!s.done)return;
+            const w=num(s.weight),r=num(s.reps);
+            if(w<=0&&r<=0)return;
+            if(!best||k>best.k||(k===best.k&&(w>best.w||(w===best.w&&r>best.r))))best={k,w,r};
+        });
+    });
+    return best;
+}
+
 function startWorkout(id,fromId){
     let w=state.workouts.find(x=>x.id===id);
     if(!w||!w.exercises.length)return;
@@ -1764,15 +1899,14 @@ function startWorkout(id,fromId){
     };
 
     w.exercises.forEach(e=>{
-        const saved=h?(h.sets||[]).filter(s=>s.exerciseId===e.id):[];
+        const saved=h?(h.sets||[]).filter(s=>sameEx(s,e)):[];
         session.logs[e.id]=Array.from({length:Math.max(e.sets,saved.length)},(_,i)=>
             saved[i]?{weight:saved[i].weight,reps:saved[i].reps,done:!!saved[i].done,skipped:!!saved[i].skipped}:{weight:"",reps:"",done:false,skipped:false}
         );
     });
 
     if(h){
-        const ids=new Set(w.exercises.map(e=>e.id));
-        session.extraSets=(h.sets||[]).filter(s=>!ids.has(s.exerciseId));
+        session.extraSets=(h.sets||[]).filter(s=>!w.exercises.some(e=>sameEx(s,e)));
         const first=w.exercises.findIndex(e=>session.logs[e.id].some(s=>!s.done));
         session.index=Math.max(0,first);
     }
@@ -1805,6 +1939,7 @@ function renderSession(){
             <small>${esc(e.muscle)}</small>
             <h3>${esc(e.name)}</h3>
             <p class="exercise-meta">${esc(e.equipment)} • ${e.sets} séries • ${esc(e.reps)} repetições</p>
+            ${(()=>{const L=lastLoad(e.name);return L?`<p class="lastload">⏱ Última vez: <b>${L.w>0?fmt1(L.w)+" kg":"sem carga"}${L.r?` × ${L.r} reps`:""}</b> • ${keyBR(L.k)}</p>`:`<p class="lastload none">Primeira vez neste exercício</p>`;})()}
 
             <div class="set-row">
                 <label>Série</label>
@@ -2715,7 +2850,7 @@ window.addEventListener("focus",()=>syncNow());
 /* =========================================
    PONTOS DE RESTAURAÇÃO (1 por dia, neste aparelho) E CORREÇÃO DE DUPLICADOS
    ========================================= */
-const APP_VERSION="v21";
+const APP_VERSION="v23";
 const SNAP_KEEP=20;
 const clone=o=>JSON.parse(JSON.stringify(o));
 
