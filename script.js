@@ -443,6 +443,10 @@ function placeCardio(card){
     if(anchor.nextElementSibling!==card)anchor.insertAdjacentElement("afterend",card);
 }
 
+function weekTitleEl(){
+    return [...document.querySelectorAll("#home *")].find(e=>e.children.length===0&&e.textContent.trim().toLowerCase()==="sua semana")||null;
+}
+
 function renderCardio(idx,start){
     let card=$("cardioCard");
     if(!card){
@@ -480,12 +484,23 @@ function renderCardio(idx,start){
         const k=keyOf(i),s=cardioState(k),pl=cardioPlan(i,k),rest=s==="r"||(!pl&&s!=="d"&&s!=="n");
         if(pl||s==="d"||s==="n"){planned++;if(s==="d")dn++;else if(s==="n")sk++;}
         if(s==="r")rs++;
-        cells+=`<div class="cd ${s==="d"?"done":s==="n"?"skip":rest?"rest":""} ${i===di?"sel":""} ${weekOffset===0&&i===t?"today":""}" data-cday="${i}">${n}<b>${k.slice(8)}</b><span>${s==="d"?"✓":s==="n"?"✕":rest?"💤":""}</span></div>`;
+        const cls=s==="d"?"done":s==="n"?"skip":rest?"rest":"";
+        cells+=`<div class="week-day cd ${cls} ${i===di?"sel":""}" data-cday="${i}">${n}<b>${k.slice(8).replace(/^0/,"")}</b>${rest&&s!=="n"?`<span class="wk zz">💤<i>Descanso</i></span>`:`<span class="wk">${s==="d"?"✓":s==="n"?"✕":""}</span>`}</div>`;
     });
     planned-=rs;
 
-    card.innerHTML=`<div class="cardio-head"><h2>Cardio</h2><span>${DAYS[di]}${st==="r"?" • descanso":""}</span></div>
-        <div class="cd-strip">${cells}</div>
+    const ref=weekTitleEl(),rc=$("weekCount"),
+        cs=el=>{
+            if(!el)return "";
+            const c=getComputedStyle(el);
+            return `font-family:${c.fontFamily};font-size:${c.fontSize};font-weight:${c.fontWeight};color:${c.color};letter-spacing:${c.letterSpacing};line-height:${c.lineHeight};text-transform:${c.textTransform}`;
+        },
+        hp=ref&&ref.parentElement&&ref.parentElement!==$("home")?ref.parentElement.className:"",
+        stripCls=($("weekStrip")&&$("weekStrip").className)||"cd-strip",
+        stripGap=$("weekStrip")?getComputedStyle($("weekStrip")).gap:"8px";
+
+    card.innerHTML=`<div class="cardio-head ${esc(hp)}"><h2 style="${esc(cs(ref))}">Cardio</h2><span style="${esc(cs(rc))}">${DAYS[di]}${st==="r"?" • descanso":""}</span></div>
+        <div class="${esc(stripCls)} cd-strip" style="display:grid;grid-template-columns:repeat(7,1fr);gap:${esc(stripGap)}">${cells}</div>
         <div class="cardio-body">
         <h3>${plan?esc(plan.t):"Dia livre"}</h3>
         <p class="cardio-d">${plan?esc(plan.d):"Sem cardio programado, mas você pode escolher um abaixo ou marcar como feito."}</p>${plan&&plan.items?`<ul>${plan.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
@@ -501,14 +516,14 @@ function renderCardio(idx,start){
         .lastload{margin:-8px 0 14px;font-size:12px;color:var(--deeper);background:var(--softer);border-radius:10px;padding:8px 10px}
         .lastload.none{color:var(--muted)}
         .cardio-card{margin:22px 0 14px;padding:0;background:none;border:0;box-shadow:none}
-        .cardio-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 2px 12px}
-        .cardio-head h2{margin:0;font-size:20px;font-weight:800;color:var(--ink)}
-        .cardio-head span{font-size:13px;color:var(--muted);text-transform:capitalize}
-        .cd-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:0 0 12px}
-        .cd{background:var(--softer);border-radius:16px;text-align:center;padding:12px 0 8px;font-size:12px;color:var(--muted);cursor:pointer;min-width:0}
-        .cd b{display:block;font-size:17px;color:var(--ink);margin:6px 0 4px}.cd span{display:block;height:18px;font-size:15px;font-weight:800;line-height:18px}
-        .cd.done{background:#dff3e7;color:#2f8f5b}.cd.skip{background:#fdecef;color:#c0556f}.cd.rest{background:var(--rest,#ffe8d9)}
-        .cd.sel{outline:2px solid var(--pink);outline-offset:0}.cd.today b{color:var(--deep)}
+        .cardio-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 12px}
+        .cardio-head h2{margin:0}
+        .cardio-head span{text-transform:none}
+        .cd-strip{margin:0 0 12px}
+        .cd{cursor:pointer;min-width:0}
+        .cd.sel{outline:2px solid var(--pink);outline-offset:-2px}
+        .cd.skip{background:#fff;color:var(--muted)}
+        .cd.skip .wk{color:var(--muted)}
         .cardio-body{background:#fff;border:1px solid var(--line);border-radius:20px;padding:15px;box-shadow:var(--shadow)}
         .cardio-body h3{font-size:18px;margin:0 0 2px}
         .cardio-d{margin:6px 0 4px;font-size:13px;color:var(--ink)}
@@ -2920,7 +2935,7 @@ window.addEventListener("focus",()=>syncNow());
 /* =========================================
    PONTOS DE RESTAURAÇÃO (1 por dia, neste aparelho) E CORREÇÃO DE DUPLICADOS
    ========================================= */
-const APP_VERSION="v30";
+const APP_VERSION="v31";
 const SNAP_KEEP=20;
 const clone=o=>JSON.parse(JSON.stringify(o));
 
