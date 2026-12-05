@@ -6,7 +6,7 @@ const seed = [
     ["Leg Press 45", "Quadríceps", "Leg press", 3, "10–12"],
     ["Cadeira Extensora", "Quadríceps", "Máquina", 3, "12–15"],
     ["Abdução de Quadril na Polia", "Glúteos/Abdutores", "Polia", 3, "12–15"],
-    ["Cadeira Adutora", "Adutores", "Máquina", 3, "12–15"],
+    ["Cadeira Abdutora", "Glúteos/Abdutores", "Máquina", 3, "12–15"],
     ["Agachamento Hack Vertical Reverso na Máquina", "Quadríceps/Glúteos", "Máquina", 3, "10–12"],
     ["Abdominal Supra no Solo", "Abdominal", "Peso corporal", 3, "12–15"]
   ]],
@@ -44,7 +44,7 @@ const seed = [
   ["Sexta-feira", "Treino E: Pernas completas", "Pernas completas", [
     ["Agachamento Hack na Máquina", "Quadríceps", "Hack", 3, "10–12"],
     ["Avanço", "Quadríceps/Glúteos", "Peso livre", 3, "10–12"],
-    ["Extensão de Quadril na Polia Baixa", "Glúteos", "Polia", 3, "12–15"],
+    ["Coice na Polia Baixa", "Glúteos", "Polia", 3, "12–15"],
     ["Cadeira Abdutora", "Glúteos/Abdutores", "Máquina", 3, "15–20"],
     ["Leg Press Sentado", "Quadríceps/Posteriores", "Máquina", 3, "10–12"],
     ["Cadeira Flexora", "Posteriores", "Máquina", 3, "12–15"],
@@ -66,7 +66,13 @@ const seed = [
   ["Domingo", "Descanso / Recuperação", "Recuperação", []]
 ];
 
-const FICHA_VERSION=3;
+const FICHA_VERSION=4;
+
+/* nomes trocados na ficha: o histórico de cargas antigo passa a valer para o nome novo */
+const RENAMES={"Extensão de Quadril na Polia Baixa":"Coice na Polia Baixa"};
+function applyRenames(s){
+    ((s&&s.history)||[]).forEach(h=>(h.sets||[]).forEach(x=>{if(RENAMES[x.name])x.name=RENAMES[x.name];}));
+}
 
 /* =========================================
    TEMAS POR PERFIL
@@ -128,6 +134,7 @@ function ensureState(){
     if(!state.weight)state.weight={};
     if(!state.measures)state.measures={};
     if(!state.deleted)state.deleted=[];
+    applyRenames(state);
     if(!state.prefs)state.prefs={rest:60,autoRest:false};
     if(!state.prefs.waterGoal)state.prefs.waterGoal=2000;
 }
@@ -405,7 +412,10 @@ const CARDIO=[
     null
 ];
 
-function renderCardio(idx,cur){
+let cardioDay=null;
+const cardioState=k=>{const v=((state.prefs||{}).cardio||{})[k];return v===true||v==="d"?"d":(v||"");};
+
+function renderCardio(idx,start){
     let card=$("cardioCard");
     if(!card){
         card=document.createElement("div");
@@ -413,26 +423,34 @@ function renderCardio(idx,cur){
         card.className="cardio-card";
         document.querySelector("#home .hero").insertAdjacentElement("afterend",card);
         card.onclick=e=>{
-            const b=e.target.closest("[data-cardio]");
+            const dEl=e.target.closest("[data-cday]");
+            if(dEl){cardioDay=+dEl.dataset.cday;renderHome();return;}
+            const b=e.target.closest("[data-cs]");
             if(!b||viewing)return;
-            const k=b.dataset.cardio,c=(state.prefs.cardio=state.prefs.cardio||{});
-            if(c[k])delete c[k];else c[k]=true;
+            const k=b.dataset.k,v=b.dataset.cs,c=(state.prefs.cardio=state.prefs.cardio||{});
+            if(cardioState(k)===v)delete c[k];else c[k]=v;
             save().then(render);
-            toast(c[k]?"Cardio feito! 🔥":"Cardio desmarcado");
+            toast(c[k]==="d"?"Cardio feito! 🔥":c[k]==="n"?"Cardio marcado como não feito":c[k]==="r"?"Dia de descanso 💤":"Marcação removida");
         };
     }
 
-    const c=CARDIO[idx],done=(state.prefs&&state.prefs.cardio)||{},
-        d=new Date(cur);d.setDate(d.getDate()+idx);
-    const key=waterKey(d);
-    let weekDone=0;
-    CARDIO.forEach((x,i)=>{if(x){const dd=new Date(cur);dd.setDate(dd.getDate()+i);if(done[waterKey(dd)])weekDone++;}});
+    const di=cardioDay!=null?cardioDay:idx,t=todayIndex(),
+        keyOf=i=>{const d=new Date(start);d.setDate(d.getDate()+i);return waterKey(d);},
+        plan=CARDIO[di],key=keyOf(di),st=cardioState(key);
 
-    card.innerHTML=!c?
-        `<small>CARDIO • ${DAYS[idx]}</small><p class="cardio-d">Sem cardio programado neste dia.</p>`:
-        `<div class="cardio-top"><div><small>CARDIO • ${DAYS[idx]}</small><h3>${esc(c.t)}</h3></div><button type="button" class="soft ${done[key]?"on":""}" data-cardio="${key}">${done[key]?"✓ Feito":"Marcar feito"}</button></div>
-        <p class="cardio-d">${esc(c.d)}</p>${c.items?`<ul>${c.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
-        <p class="muted">Cardio da semana: ${weekDone}/6 dias</p>`;
+    let cells="",dn=0,sk=0,rs=0,planned=0;
+    SHORT.forEach((n,i)=>{
+        const s=cardioState(keyOf(i)),rest=!CARDIO[i]||s==="r";
+        if(CARDIO[i]){planned++;if(s==="d")dn++;else if(s==="n")sk++;else if(s==="r")rs++;}
+        cells+=`<div class="cd ${s==="d"?"done":s==="n"?"skip":rest?"rest":""} ${i===di?"sel":""} ${weekOffset===0&&i===t?"today":""}" data-cday="${i}">${n}<b>${keyOf(i).slice(8)}</b><span>${s==="d"?"✓":s==="n"?"✕":rest?"💤":""}</span></div>`;
+    });
+
+    card.innerHTML=`<div class="cd-strip">${cells}</div>`+(!plan?
+        `<small>CARDIO • ${DAYS[di]}</small><p class="cardio-d">Sem cardio programado neste dia. 💤</p>`:
+        `<small>CARDIO • ${DAYS[di]}${st==="r"?" • DESCANSO":""}</small><h3>${esc(plan.t)}</h3>
+        <p class="cardio-d">${esc(plan.d)}</p>${plan.items?`<ul>${plan.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+        <div class="cs-btns"><button type="button" class="soft ${st==="d"?"on-d":""}" data-cs="d" data-k="${key}">✓ Feito</button><button type="button" class="soft ${st==="n"?"on-n":""}" data-cs="n" data-k="${key}">✕ Não feito</button><button type="button" class="soft ${st==="r"?"on-r":""}" data-cs="r" data-k="${key}">💤 Descanso</button></div>`)+
+        `<p class="muted">Cardio da semana: ${dn}/${planned-rs} feitos${sk?` • ${sk} não feito(s)`:""}${rs?` • ${rs} dia(s) de descanso`:""}</p>`;
 }
 
 (function addExtraStyles(){
@@ -441,13 +459,18 @@ function renderCardio(idx,cur){
         .lastload{margin:-8px 0 14px;font-size:12px;color:var(--deeper);background:var(--softer);border-radius:10px;padding:8px 10px}
         .lastload.none{color:var(--muted)}
         .cardio-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:15px;margin:14px 0 0;box-shadow:var(--shadow)}
-        .cardio-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-        .cardio-top h3{font-size:18px;margin-top:2px}
-        .cardio-top .soft.on{background:#2f8f5b;color:#fff}
+        .cardio-card h3{font-size:18px;margin:2px 0}
         .cardio-d{margin:8px 0 4px;font-size:13px;color:var(--ink)}
         .cardio-card ul{margin:4px 0 8px;padding-left:20px;font-size:13px}
         .cardio-card .muted{margin:6px 0 0}
-        body.viewing [data-cardio]{display:none!important}
+        .cd-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:12px}
+        .cd{background:var(--softer);border-radius:12px;text-align:center;padding:7px 0;font-size:10px;color:var(--muted);cursor:pointer}
+        .cd b{display:block;font-size:14px;color:var(--ink);margin:2px 0}.cd span{display:block;height:16px;font-size:13px;font-weight:800}
+        .cd.done{background:#dff3e7;color:#2f8f5b}.cd.skip{background:#fdecef;color:#c0556f}.cd.rest{background:var(--rest,#ffe8d9)}
+        .cd.sel{outline:2px solid var(--pink)}.cd.today b{color:var(--deep)}
+        .cs-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:10px 0 4px}.cs-btns .soft{padding:10px 4px;font-size:12px}
+        .cs-btns .on-d{background:#2f8f5b;color:#fff}.cs-btns .on-n{background:#c0556f;color:#fff}.cs-btns .on-r{background:#8d7fb0;color:#fff}
+        body.viewing [data-cs]{display:none!important}
     `;
     document.head.appendChild(s);
 })();
@@ -529,7 +552,7 @@ function renderHome(){
     });
 
     $("weekStrip").innerHTML=strip;
-    renderCardio(idx,cur);
+    renderCardio(idx,start);
     $("weekCount").textContent=`${doneCount}/${plannedPerWeek()} concluídos`;
     $("totalSessions").textContent=state.history.filter(h=>(h.percent||0)>=100).length;
 }
@@ -2674,6 +2697,7 @@ function mergeInto(t,r){
         t.updatedAt=Math.max(r.updatedAt||0,t.updatedAt||0);
         t.fixAt=rf;
     }
+    applyRenames(t);
     return sig()!==before;
 }
 
@@ -2850,7 +2874,7 @@ window.addEventListener("focus",()=>syncNow());
 /* =========================================
    PONTOS DE RESTAURAÇÃO (1 por dia, neste aparelho) E CORREÇÃO DE DUPLICADOS
    ========================================= */
-const APP_VERSION="v23";
+const APP_VERSION="v24";
 const SNAP_KEEP=20;
 const clone=o=>JSON.parse(JSON.stringify(o));
 
@@ -3123,8 +3147,8 @@ $("exerciseSession").addEventListener("keydown",e=>{
     bindMeasures();
     bindSwap();
 
-    $("workoutPicker").onchange=()=>{pickedWorkout=$("workoutPicker").value;renderHome();};
-    $("weekSelect").onchange=()=>{weekOffset=+$("weekSelect").value;renderHome();};
+    $("workoutPicker").onchange=()=>{pickedWorkout=$("workoutPicker").value;cardioDay=null;renderHome();};
+    $("weekSelect").onchange=()=>{weekOffset=+$("weekSelect").value;cardioDay=null;renderHome();};
     $("weekPrev").onclick=()=>{weekOffset=Math.min(26,weekOffset+1);renderHome();};
     $("weekNext").onclick=()=>{weekOffset=Math.max(0,weekOffset-1);renderHome();};
 
