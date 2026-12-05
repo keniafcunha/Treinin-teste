@@ -419,8 +419,8 @@ const cardioPlan=(i,k)=>{const p=((state.prefs||{}).cardioPick||{})[k];return p&
 
 /* Posiciona o card de cardio logo abaixo do bloco do treino do dia (.hero / botão Iniciar) */
 function placeCardio(card){
-    const home=$("home"),
-        hero=home.querySelector(".hero"),
+    const home=$("home")||document.body,
+        hero=document.querySelector("#home .hero")||document.querySelector(".hero"),
         btn=$("startToday"),
         top=el=>{
             while(el&&el.parentElement&&el.parentElement!==home)el=el.parentElement;
@@ -432,8 +432,13 @@ function placeCardio(card){
     let anchor=a||b;
     if(a&&b&&a!==b&&(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING))anchor=b;
 
-    if(anchor)anchor.insertAdjacentElement("afterend",card);
-    else home.appendChild(card);
+    if(!anchor){
+        /* estrutura inesperada: coloca logo depois do botão Iniciar, onde quer que ele esteja */
+        anchor=btn||hero;
+    }
+    if(anchor){
+        if(anchor.nextElementSibling!==card)anchor.insertAdjacentElement("afterend",card);
+    }else if(card.parentElement!==home)home.appendChild(card);
 }
 
 function renderCardio(idx,start){
@@ -442,7 +447,6 @@ function renderCardio(idx,start){
         card=document.createElement("div");
         card.id="cardioCard";
         card.className="cardio-card";
-        placeCardio(card);
         card.onclick=e=>{
             const dEl=e.target.closest("[data-cday]");
             if(dEl){cardioDay=+dEl.dataset.cday;renderHome();return;}
@@ -461,6 +465,8 @@ function renderCardio(idx,start){
             save().then(render);
         };
     }
+
+    placeCardio(card);
 
     const di=cardioDay!=null?cardioDay:idx,t=todayIndex(),
         keyOf=i=>{const d=new Date(start);d.setDate(d.getDate()+i);return waterKey(d);},
@@ -2906,7 +2912,7 @@ window.addEventListener("focus",()=>syncNow());
 /* =========================================
    PONTOS DE RESTAURAÇÃO (1 por dia, neste aparelho) E CORREÇÃO DE DUPLICADOS
    ========================================= */
-const APP_VERSION="v27";
+const APP_VERSION="v28";
 const SNAP_KEEP=20;
 const clone=o=>JSON.parse(JSON.stringify(o));
 
