@@ -537,6 +537,50 @@ function renderCardio(idx,start){
     document.head.appendChild(s);
 })();
 
+/* Treinos concluídos: total (já existente) + este mês + mês anterior, com o mesmo visual do card de total */
+function renderMonthStats(){
+    const tot=$("totalSessions"),box=document.querySelector("#home .stats");
+    if(!tot||!box)return;
+
+    let card=tot;
+    while(card&&card.parentElement&&card.parentElement!==box)card=card.parentElement;
+    if(!card||card.parentElement!==box)return;
+
+    box.querySelectorAll(".stat-month").forEach(e=>e.remove());
+
+    const now=new Date(),
+        cnt=(y,m)=>state.history.filter(h=>{
+            const d=hDate(h);
+            return (h.percent||0)>=100&&d.getFullYear()===y&&d.getMonth()===m;
+        }).length,
+        prev=new Date(now.getFullYear(),now.getMonth()-1,1),
+        nm=d=>d.toLocaleDateString("pt-BR",{month:"long"}),
+        items=[
+            ["Este mês",cnt(now.getFullYear(),now.getMonth()),nm(now)],
+            ["Mês anterior",cnt(prev.getFullYear(),prev.getMonth()),nm(prev)]
+        ];
+
+    tot.dataset.mnum="1";
+    let last=card;
+    items.forEach(it=>{
+        const c=card.cloneNode(true);
+        c.classList.add("stat-month");
+        c.removeAttribute("id");
+        c.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));
+        const n=c.matches("[data-mnum]")?c:c.querySelector("[data-mnum]");
+        if(n){
+            n.textContent=it[1];
+            const leaves=[...c.querySelectorAll("*")].filter(e=>e!==n&&!e.children.length&&e.textContent.trim());
+            if(leaves.length)leaves[0].textContent=it[0];
+            else n.insertAdjacentText("afterend",it[0]);
+        }
+        c.querySelectorAll("[data-mnum]").forEach(e=>e.removeAttribute("data-mnum"));
+        c.title=it[0]+" ("+it[2]+")";
+        last.insertAdjacentElement("afterend",c);
+        last=c;
+    });
+}
+
 function renderHome(){
     const t=todayIndex(),cur=wkStart(new Date()),todayStr=new Date().toDateString();
 
@@ -617,6 +661,7 @@ function renderHome(){
     renderCardio(idx,start);
     $("weekCount").textContent=`${doneCount}/${plannedPerWeek()} concluídos`;
     $("totalSessions").textContent=state.history.filter(h=>(h.percent||0)>=100).length;
+    renderMonthStats();
 }
 
 function options(id,values){
@@ -2936,7 +2981,7 @@ window.addEventListener("focus",()=>syncNow());
 /* =========================================
    PONTOS DE RESTAURAÇÃO (1 por dia, neste aparelho) E CORREÇÃO DE DUPLICADOS
    ========================================= */
-const APP_VERSION="v32";
+const APP_VERSION="v33";
 const SNAP_KEEP=20;
 const clone=o=>JSON.parse(JSON.stringify(o));
 
