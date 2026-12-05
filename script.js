@@ -522,8 +522,9 @@ function renderCardio(idx,start){
         .cd-strip{margin:0 0 12px}
         .cd{cursor:pointer;min-width:0}
         .cd.sel{outline:2px solid var(--pink);outline-offset:-2px}
-        .cd.skip{background:#fff;color:var(--muted)}
-        .cd.skip .wk{color:var(--muted)}
+        .cd.skip{background:#fdf0f2;color:#b9707f}
+        .cd.skip b{color:#8a4a58}
+        .cd.skip .wk{color:#c0556f}
         .cardio-body{background:#fff;border:1px solid var(--line);border-radius:20px;padding:15px;box-shadow:var(--shadow)}
         .cardio-body h3{font-size:18px;margin:0 0 2px}
         .cardio-d{margin:6px 0 4px;font-size:13px;color:var(--ink)}
@@ -2935,7 +2936,7 @@ window.addEventListener("focus",()=>syncNow());
 /* =========================================
    PONTOS DE RESTAURAÇÃO (1 por dia, neste aparelho) E CORREÇÃO DE DUPLICADOS
    ========================================= */
-const APP_VERSION="v31";
+const APP_VERSION="v32";
 const SNAP_KEEP=20;
 const clone=o=>JSON.parse(JSON.stringify(o));
 
