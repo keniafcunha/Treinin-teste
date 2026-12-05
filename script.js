@@ -543,8 +543,8 @@ function renderCardio(idx,start){
     document.head.appendChild(s);
 })();
 
-/* Treinos concluídos neste mês e no mês anterior: 2 cards lado a lado, logo abaixo de "Sua semana".
-   O card do total (os 10) continua intacto onde sempre esteve. */
+/* Uma caixinha só, abaixo de "Sua semana": total | mês anterior | mês atual.
+   Visual copiado do card "Treinos feitos" (que fica escondido, pois o total agora aparece aqui). */
 function renderMonthStats(){
     const tot=$("totalSessions"),box=document.querySelector("#home .stats"),home=$("home");
     if(!tot||!box||!home)return;
@@ -552,6 +552,11 @@ function renderMonthStats(){
     let card=tot;
     while(card&&card.parentElement&&card.parentElement!==box)card=card.parentElement;
     if(!card||card.parentElement!==box)return;
+
+    /* estilos do card original (lidos antes de esconder) */
+    const cs=getComputedStyle(card),ns=getComputedStyle(tot),
+        leaf=[...card.querySelectorAll("*")].find(e=>e!==tot&&!e.children.length&&e.textContent.trim()),
+        ls=leaf?getComputedStyle(leaf):null;
 
     let wrap=$("monthStats");
     if(!wrap){
@@ -562,9 +567,6 @@ function renderMonthStats(){
     if(anchor&&anchor.nextElementSibling!==wrap)anchor.insertAdjacentElement("afterend",wrap);
     else if(!anchor&&wrap.parentElement!==home)home.appendChild(wrap);
 
-    const gap=$("weekStrip")?getComputedStyle($("weekStrip")).gap:"10px";
-    wrap.style.cssText=`display:grid;grid-template-columns:1fr 1fr;gap:${gap&&gap!=="normal"?gap:"10px"};margin:14px 0 0`;
-
     const now=new Date(),
         cnt=(y,m)=>state.history.filter(h=>{
             const d=hDate(h);
@@ -572,30 +574,26 @@ function renderMonthStats(){
         }).length,
         prev=new Date(now.getFullYear(),now.getMonth()-1,1),
         nm=d=>d.toLocaleDateString("pt-BR",{month:"long"}),
-        items=[
-            ["Treinos em "+nm(now),cnt(now.getFullYear(),now.getMonth()),"Este mês"],
-            ["Treinos em "+nm(prev),cnt(prev.getFullYear(),prev.getMonth()),"Mês anterior"]
+        cols=[
+            [tot.textContent.trim(),"treinos","Total de treinos concluídos"],
+            [cnt(prev.getFullYear(),prev.getMonth()),"mês anterior",nm(prev)],
+            [cnt(now.getFullYear(),now.getMonth()),"mês atual",nm(now)]
         ];
 
-    tot.dataset.mnum="1";
-    wrap.innerHTML="";
-    items.forEach(it=>{
-        const c=card.cloneNode(true);
-        c.removeAttribute("id");
-        c.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));
-        c.style.width="auto";c.style.minWidth="0";c.style.margin="0";
-        const n=c.matches("[data-mnum]")?c:c.querySelector("[data-mnum]");
-        if(n){
-            n.textContent=it[1];
-            const leaves=[...c.querySelectorAll("*")].filter(e=>e!==n&&!e.children.length&&e.textContent.trim());
-            if(leaves.length)leaves[0].textContent=it[0];
-            else n.insertAdjacentText("afterend",it[0]);
-        }
-        c.querySelectorAll("[data-mnum]").forEach(e=>e.removeAttribute("data-mnum"));
-        c.removeAttribute("data-mnum");
-        c.title=it[2];
-        wrap.appendChild(c);
-    });
+    const border=cs.borderTopColor,
+        numCss=`font-family:${ns.fontFamily};font-size:${ns.fontSize};font-weight:${ns.fontWeight};color:${ns.color};line-height:1.1`,
+        lblCss=ls?`font-family:${ls.fontFamily};font-size:${ls.fontSize};font-weight:${ls.fontWeight};color:${ls.color}`:"font-size:12px;color:#887780";
+
+    wrap.style.cssText=`display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 0;box-sizing:border-box;`+
+        `background:${cs.backgroundColor};background-image:${cs.backgroundImage};border:${cs.borderTopWidth} ${cs.borderTopStyle} ${border};border-radius:${cs.borderTopLeftRadius};box-shadow:${cs.boxShadow};padding:${cs.paddingTop} 0`;
+
+    wrap.innerHTML=cols.map((c,i)=>
+        `<div title="${esc(c[2])}" style="text-align:center;min-width:0;${i?`border-left:1px solid ${border};`:""}"><div style="${numCss}">${esc(c[0])}</div><div style="${lblCss};margin-top:6px">${esc(c[1])}</div></div>`
+    ).join("");
+
+    /* o card antigo do total some (o total agora está na caixinha) */
+    card.style.display="none";
+    if([...box.children].every(c=>c.style.display==="none"))box.style.display="none";
 
     /* o cardio fica depois deste bloco */
     const cc=$("cardioCard");
@@ -3002,7 +3000,7 @@ window.addEventListener("focus",()=>syncNow());
 /* =========================================
    PONTOS DE RESTAURAÇÃO (1 por dia, neste aparelho) E CORREÇÃO DE DUPLICADOS
    ========================================= */
-const APP_VERSION="v34";
+const APP_VERSION="v35";
 const SNAP_KEEP=20;
 const clone=o=>JSON.parse(JSON.stringify(o));
 
