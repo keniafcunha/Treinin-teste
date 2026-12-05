@@ -400,7 +400,7 @@ function bestEntry(w,start){
         .sort((a,b)=>(b.percent||0)-(a.percent||0))[0];
 }
 
-/* ----- cardio (aparece na página inicial, ABAIXO do treino do dia) ----- */
+/* ----- cardio (aparece na página inicial, DEPOIS do bloco "Sua semana") ----- */
 const CIRCUITO=["Polichinelo — 3 × 40","Agachamento com Salto — 3 × 15","Skipping Joelho Alto — 3 × 45 s"];
 const CARDIO=[
     {t:"Escada",d:"15 a 20 min • velocidade 3, 4, 5 alternada"},
@@ -420,25 +420,27 @@ const cardioPlan=(i,k)=>{const p=((state.prefs||{}).cardioPick||{})[k];return p&
 /* Posiciona o card de cardio logo abaixo do bloco do treino do dia (.hero / botão Iniciar) */
 function placeCardio(card){
     const home=$("home")||document.body,
-        hero=document.querySelector("#home .hero")||document.querySelector(".hero"),
-        btn=$("startToday"),
         top=el=>{
             while(el&&el.parentElement&&el.parentElement!==home)el=el.parentElement;
             return el&&el.parentElement===home?el:null;
-        },
-        a=top(hero),b=top(btn);
+        };
 
-    /* fica depois do último dos dois (card do treino ou botão de iniciar) */
-    let anchor=a||b;
-    if(a&&b&&a!==b&&(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING))anchor=b;
+    /* "Sua semana": faixa dos dias + contador + filtro/setas de semana.
+       O cardio fica depois do último desses blocos. */
+    let anchor=null;
+    ["weekStrip","weekCount","weekSelect","weekPrev","weekNext"].forEach(id=>{
+        const t=top($(id));
+        if(!t||t===card)return;
+        if(!anchor||(anchor.compareDocumentPosition(t)&Node.DOCUMENT_POSITION_FOLLOWING))anchor=t;
+    });
 
     if(!anchor){
-        /* estrutura inesperada: coloca logo depois do botão Iniciar, onde quer que ele esteja */
-        anchor=btn||hero;
+        const el=$("weekStrip");
+        if(el)el.insertAdjacentElement("afterend",card);
+        else if(card.parentElement!==home)home.appendChild(card);
+        return;
     }
-    if(anchor){
-        if(anchor.nextElementSibling!==card)anchor.insertAdjacentElement("afterend",card);
-    }else if(card.parentElement!==home)home.appendChild(card);
+    if(anchor.nextElementSibling!==card)anchor.insertAdjacentElement("afterend",card);
 }
 
 function renderCardio(idx,start){
@@ -2912,7 +2914,7 @@ window.addEventListener("focus",()=>syncNow());
 /* =========================================
    PONTOS DE RESTAURAÇÃO (1 por dia, neste aparelho) E CORREÇÃO DE DUPLICADOS
    ========================================= */
-const APP_VERSION="v28";
+const APP_VERSION="v29";
 const SNAP_KEEP=20;
 const clone=o=>JSON.parse(JSON.stringify(o));
 
