@@ -1152,15 +1152,22 @@ function weekGoal(thu){
     if(!bk)return {thu,end,none:true};
 
     const base=state.weight[bk],target=Math.round((base-WEEK_LOSS)*10)/10,
-        ek=waterKey(end),inWin=keys.filter(k=>k>tk&&k<=ek),
-        cur=inWin.length?state.weight[inWin[inWin.length-1]]:null,
+        ek=waterKey(end),inWin=keys.filter(k=>k>tk&&k<=ek);
+
+    /* sem registro até quarta: a pesagem da quinta seguinte fecha a semana (é o histórico de quinta em quinta) */
+    const nt=new Date(thu);nt.setDate(nt.getDate()+7);
+    const nk=waterKey(nt);
+    let viaNext=false;
+    if(!inWin.length&&state.weight[nk]!=null){inWin.push(nk);viaNext=true;}
+
+    const cur=inWin.length?state.weight[inWin[inWin.length-1]]:null,
         loss=cur==null?null:Math.round((base-cur)*10)/10,
         today=new Date();today.setHours(0,0,0,0);
 
     let st="wait";
     if(loss!=null)st=loss>WEEK_LOSS+1e-9?"over":loss>=WEEK_LOSS-1e-9?"hit":"miss";
 
-    return {thu,end,base,bk,approx,target,cur,loss,st,open:end>=today};
+    return {thu,end,base,bk,approx,target,cur,loss,st,viaNext,open:end>=today&&!viaNext};
 }
 
 const goalLabel={
@@ -1188,7 +1195,7 @@ function goalCard(){
         <strong>${fmt1(g.target)} kg</strong>
         <em>Base: ${fmt1(g.base)} kg ${g.approx?"(último registro antes da quinta)":"(registro de quinta)"} − ${fmt1(WEEK_LOSS)} kg</em>
         <b class="gst ${cls}">${lb[1]} ${lb[0]}</b>
-        <em>${goalSub(g)}${g.open?" Semana em andamento, vai até quarta "+fmtDM(g.end)+".":""}</em></article>`;
+        <em>${goalSub(g)}${g.viaNext?" Fechada pela pesagem da quinta seguinte.":""}${g.open?" Semana em andamento, vai até quarta "+fmtDM(g.end)+".":""}</em></article>`;
 }
 
 function renderGoals(){
@@ -1306,7 +1313,10 @@ function drawWeeklyChart(W){
 
 function drawGoalChart(win){
     const w=$("chGoal").clientWidth||320,H=200,x=cvSize("chGoal",w,H),th=themeNow(),
-        pad=36,top=24,bottom=H-26,n=Math.max(4,win.weeks),t0=thuStart(new Date());
+        pad=36,top=24,bottom=H-26,t0=thuStart(new Date()),
+        wk=Object.keys(state.weight||{}).sort(),
+        sinceFirst=wk.length?Math.round((t0-thuStart(keyToDate(wk[0])))/604800000)+1:0,
+        n=Math.min(26,Math.max(4,win.weeks,sinceFirst));
 
     const G=Array.from({length:n},(_,i)=>{
         const t=new Date(t0);t.setDate(t.getDate()-7*(n-1-i));
@@ -1347,6 +1357,10 @@ function drawGoalChart(win){
             if(bw>=22){
                 x.fillStyle="#332a30";x.textAlign="center";x.font="10px sans-serif";
                 x.fillText((v>0?"−":v<0?"+":"")+fmt1(Math.abs(v)),bx+bwid/2,v>=0?yy-4:yy+12);
+                if(bw>=40&&v>=0&&(g.st==="over"||g.st==="hit"||g.st==="miss")){
+                    x.fillStyle=col[g.st];x.font="bold 9px sans-serif";
+                    x.fillText(g.st==="over"?"★ superada":g.st==="hit"?"✓ cumprida":"não cumprida",bx+bwid/2,yy-16);
+                }
             }
         }
     });
@@ -3000,7 +3014,7 @@ window.addEventListener("focus",()=>syncNow());
 /* =========================================
    PONTOS DE RESTAURAÇÃO (1 por dia, neste aparelho) E CORREÇÃO DE DUPLICADOS
    ========================================= */
-const APP_VERSION="v35";
+const APP_VERSION="v36";
 const SNAP_KEEP=20;
 const clone=o=>JSON.parse(JSON.stringify(o));
 
