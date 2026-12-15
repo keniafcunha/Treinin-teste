@@ -1,143 +1,96 @@
+*{box-sizing:border-box}
+/* ===== TEMA PADRÃO (Naty): rosa + pêssego/laranja suave ===== */
+:root{--pink:#e987b2;--accent:#ffa987;--pale:#fff5f9;--pale2:#fff1e8;--ink:#332a30;--muted:#887780;--line:#f0dce6;--white:#fff;--label:#b56b91;--deep:#c66594;--deeper:#b45f8b;--soft:#fbe3ee;--softer:#fff0f6;--track:#f3dce7;--bar:#efb1ce;--hero1:#f4a8c8;--hero2:#ffb48f;--shadow:0 8px 28px #d99ab51c}
+/* ===== TEMA Kenia: lilás + azul bebê ===== */
+body[data-theme="admin"]{--pink:#a98be0;--accent:#8ecbf0;--pale:#f6f1ff;--pale2:#eaf5ff;--line:#e2d9f3;--label:#7f69b3;--deep:#7a5cc0;--deeper:#6a4fb0;--soft:#ece4fb;--softer:#f3eefc;--track:#e3e9f8;--bar:#b9a6ea;--hero1:#b79ce8;--hero2:#8ecbf0;--shadow:0 8px 28px #9a86d21c}
+body{margin:0;background:linear-gradient(160deg,var(--pale),var(--pale2)) fixed;min-height:100vh;color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(82px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit}button{cursor:pointer;border:0}h1,h2,h3,p{margin-top:0}h1{font-size:29px;margin:4px 0;font-weight:800;letter-spacing:-.6px}h1 span{color:var(--pink)}h2{font-size:23px;margin:0 0 8px}h3{font-size:17px;margin:0}
+small,.eyebrow{font-size:10px;letter-spacing:1.5px;font-weight:800;color:var(--label)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:calc(20px + env(safe-area-inset-top)) 20px 18px}.top p{margin:0;color:var(--muted);font-size:13px}
+.round{width:44px;height:44px;border-radius:50%;background:white;color:var(--pink);font-size:20px;box-shadow:var(--shadow)}
+main{max-width:680px;margin:auto;padding:0 16px}.page{display:none}.page.active{display:block}
+.hero{background:linear-gradient(135deg,var(--hero1),var(--hero2));border-radius:25px;padding:22px;color:#fff;box-shadow:var(--shadow)}.hero .eyebrow{color:#fffc}.hero h2{font-size:25px;margin:8px 0}.hero p{font-size:13px;color:#fffde8;margin-bottom:18px}
+.primary{background:linear-gradient(135deg,var(--pink),var(--accent));color:white;border-radius:15px;padding:13px 18px;font-weight:750;min-height:46px}.hero .primary{background:#fff;color:var(--deeper);width:100%}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:24px 2px 12px}.section-head span{font-size:12px;color:var(--muted)}
+.soft{background:var(--soft);color:var(--deeper);border-radius:13px;padding:10px 14px;font-weight:700}
+.week-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.week-day{background:#fff;border-radius:14px;text-align:center;padding:10px 0;font-size:11px;color:var(--muted)}.week-day b{display:block;font-size:16px;color:var(--ink);margin:5px 0}.week-day.done{background:var(--bar);color:#fff}.week-day.done b{color:#fff}.week-day.today{outline:2px solid var(--pink)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.stats article{background:white;border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:var(--shadow)}.stats strong{display:block;font-size:27px;color:var(--deep)}.stats span{font-size:12px;color:var(--muted)}
+.quote{margin:16px 0;background:var(--softer);border-radius:16px;padding:16px;color:var(--deeper);font-size:13px}.quote span{float:right}.muted{color:var(--muted);font-size:13px}
+.filters{background:white;border-radius:18px;padding:12px;border:1px solid var(--line)}
+input,select{width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink);min-width:0;outline-color:var(--pink)}
+.filter-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}.filter-grid select{font-size:12px;padding:10px 7px}.filter-foot{display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:11px;color:var(--muted)}
+.textbtn{background:transparent;color:var(--deeper);font-weight:700;padding:8px}
+.workout-card,.exercise-card,.history-card{background:white;border:1px solid var(--line);border-radius:18px;padding:15px;margin:10px 0;box-shadow:var(--shadow)}
+.workout-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.workout-head h3{font-size:16px}.workout-head p{font-size:12px;color:var(--muted);margin:4px 0}
+.mini{font-size:11px;background:var(--softer);color:var(--deeper);padding:5px 8px;border-radius:9px}
+.exercise-row{display:flex;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}.exercise-row:last-child{border:0}
+.exercise-icon{width:38px;height:38px;border-radius:13px;background:var(--softer);display:grid;place-items:center;color:var(--deep);font-size:20px;flex-shrink:0}
+.exercise-info{flex:1;min-width:0}.exercise-info b{display:block;font-size:14px}.exercise-info small{letter-spacing:0;font-size:11px;color:var(--muted);font-weight:500}
+.star{background:none;color:var(--bar);font-size:21px;padding:4px}.star.on{color:var(--pink)}
+.start-small{background:var(--soft);color:var(--deeper);padding:8px 10px;border-radius:10px;font-size:12px;font-weight:700}
+/* ===== MENU INFERIOR (6 itens) ===== */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 2px calc(8px + env(safe-area-inset-bottom))}
+.nav{background:transparent;color:#a99aa2;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;flex:1;min-width:0;padding:0 2px}.nav span{font-size:22px;line-height:24px;height:24px;display:flex;align-items:center;justify-content:center}.nav svg{width:22px;height:22px;display:block}.nav.active{color:var(--deep);font-weight:800}
+.profile-card{text-align:center;background:white;border-radius:20px;padding:22px;margin:15px 0}.avatar{margin:auto;width:60px;height:60px;background:var(--soft);border-radius:50%;display:grid;place-items:center;color:var(--deep);font-size:30px}
+.settings{background:white;border-radius:18px;padding:8px 15px}.setting{display:block;width:100%;text-align:left;background:white;padding:16px 0;border-bottom:1px solid var(--line);color:var(--ink);font-weight:650}.file-setting{position:relative;overflow:hidden}.file-setting input{position:absolute;inset:0;opacity:0}
+.field-label{display:block;margin:18px 0 8px;font-weight:700}.chart-card{background:white;border-radius:18px;padding:12px;margin:12px 0;overflow:hidden}.chart-card canvas{width:100%;display:block}
+.bars{display:flex;gap:8px;align-items:end;height:110px;background:white;border-radius:18px;padding:15px}.bar-item{flex:1;text-align:center;font-size:10px;color:var(--muted)}.bar{background:linear-gradient(180deg,var(--accent),var(--pink));border-radius:7px 7px 2px 2px;min-height:4px;margin-bottom:5px}
+.session-page{padding-bottom:20px}.session-top{display:flex;align-items:center;gap:12px;margin:8px 0 16px}.session-top>div{flex:1}.session-top h2{font-size:20px;margin:3px 0}
+.back{background:white;border-radius:13px;width:42px;height:42px;font-size:30px;color:var(--deep)}
+.progress-track{height:7px;background:var(--track);border-radius:20px;overflow:hidden}.progress-track div{height:100%;background:linear-gradient(90deg,var(--pink),var(--accent));width:0;transition:width .2s}
+.session-count{font-size:12px;color:var(--muted)}.session-exercise{background:white;border-radius:22px;padding:17px;margin:12px 0}.session-exercise h3{font-size:21px;margin:5px 0}.exercise-meta{font-size:12px;color:var(--muted);margin-bottom:16px}
+.set-row{display:grid;grid-template-columns:28px 1fr 1fr 36px;gap:7px;align-items:center;margin:8px 0}.set-row label{font-size:12px;color:var(--muted)}.set-row input{padding:10px 5px;text-align:center;font-size:14px}.set-row input[type=checkbox]{width:25px;height:25px;accent-color:var(--pink)}.set-row.done{background:var(--softer);border-radius:12px;padding:5px}
+.session-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px}.session-nav button{width:100%}
+.modal{position:fixed;inset:0;background:#33212c70;z-index:50;display:grid;place-items:center;padding:20px}.modal.hidden{display:none}.modal-card{width:min(100%,380px);background:white;border-radius:26px;padding:24px;text-align:center;position:relative}.close{position:absolute;right:15px;top:10px;background:transparent;font-size:27px;color:var(--muted)}
+.timer{font-size:55px;font-weight:800;color:var(--deep);margin:14px 0}.timer-presets{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}.timer-presets button{background:var(--softer);color:var(--deeper);padding:9px;border-radius:10px;font-size:12px}
+.timer-controls{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:6px;margin:14px 0}.timer-controls button{padding:10px 4px;font-size:12px}
+.auto{font-size:12px;color:var(--muted);display:flex;gap:7px;justify-content:center;align-items:center;margin-top:12px}.auto input{width:17px;height:17px;accent-color:var(--pink)}
+#toast{position:fixed;bottom:calc(90px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#342a31;color:white;border-radius:20px;padding:10px 16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:70}#toast.show{opacity:1}
+.history-card h3{font-size:15px}.history-details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:12px;color:var(--muted)}
+/* ===== PESO ===== */
+.weight-big{font-size:46px;font-weight:800;color:var(--deep);line-height:1.1;margin:4px 0}.weight-big em{font-style:normal;font-size:18px;color:var(--muted);font-weight:600}
+.weight-goal-text{margin:10px 0 12px;font-weight:600;color:var(--deeper)}
+.weight-day{margin:6px 0 12px;font-size:16px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.cal-head b{text-transform:capitalize;font-size:16px;color:var(--ink)}.cal-head .soft{width:40px;height:40px;padding:0;font-size:22px}.cal-head .soft:disabled{opacity:.35}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-grid em{font-style:normal;font-size:10px;font-weight:700;color:var(--label);text-align:center;padding:2px 0 4px}
+.cal-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:48px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:3px 0;color:var(--ink)}
+.cal-day b{font-size:13px}.cal-day i{font-style:normal;font-size:9px;font-weight:700;color:var(--deeper);min-height:11px}
+.cal-day.has{background:var(--soft)}
+.cal-day.today{border-color:var(--pink);border-width:2px}
+.cal-day.sel{background:linear-gradient(135deg,var(--pink),var(--accent));border-color:transparent;color:#fff}.cal-day.sel i{color:#fff}
+.cal-day:disabled{opacity:.3;cursor:default}
+/* ===== ÁGUA ===== */
+.water-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px;margin:14px 0;text-align:center;box-shadow:var(--shadow)}
+.water-glass{position:relative;width:130px;height:160px;margin:0 auto 12px;border:3px solid var(--pink);border-radius:6px 6px 34px 34px;overflow:hidden;background:var(--softer)}
+.water-fill{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,var(--accent),var(--pink));transition:height .6s ease}
+.water-glass span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:var(--deeper);text-shadow:0 0 6px #fff}
+.water-total{font-size:30px;font-weight:800;color:var(--deep);margin:4px 0}
+.water-quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}
+.water-quick button{background:linear-gradient(135deg,var(--pink),var(--accent));color:#fff;border-radius:14px;padding:13px;font-weight:700}
+.water-custom{display:flex;gap:8px;margin-bottom:10px}.water-custom .primary{white-space:nowrap;padding:0 16px}
+.water-actions{display:flex;gap:8px}.water-actions button{flex:1}
+.water-week{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;height:140px}
+.water-day{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--muted)}
+.water-day .col{width:100%;max-width:30px;height:90px;display:flex;align-items:flex-end;background:var(--track);border-radius:8px;overflow:hidden;margin-bottom:4px}
+.water-day .col i{display:block;width:100%;background:linear-gradient(180deg,var(--accent),var(--pink));border-radius:8px}
+.water-day.goal .col{outline:2px solid var(--accent)}.water-day b{color:var(--ink);font-size:10px}
+@media(max-width:380px){.nav{font-size:9px}.nav svg{width:20px;height:20px}}
+@media(min-width:600px){main{padding:0 24px}.filter-grid{grid-template-columns:repeat(3,1fr)}.hero{padding:28px}.bottom-nav{max-width:680px;left:50%;transform:translateX(-50%);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0}}
+/* ===== PERFIL ===== */
+.profile-switch-card{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 14px;padding:11px 13px;background:#fff;border:1px solid var(--line);border-radius:16px;color:var(--ink);text-align:left;box-shadow:var(--shadow)}
+.profile-mini,.choice-avatar{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:var(--soft);color:var(--deep);font-size:22px;flex-shrink:0}
+.profile-switch-card>span:nth-child(2){flex:1;font-size:13px;color:var(--muted)}.profile-switch-card b{color:var(--ink)}.switch-link{color:var(--deeper);font-size:12px;font-weight:800}
+.profile-picker{position:fixed;inset:0;z-index:100;background:#38273370;display:grid;place-items:center;padding:20px}.profile-picker.hidden{display:none}
+.picker-card{width:min(100%,400px);background:#fff8fb;border-radius:26px;padding:24px 18px;box-shadow:0 18px 50px #2e172533}.picker-card h2{margin:8px 0}.picker-card>small{display:block}
+.profile-choice{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:1px solid #eadff0;border-radius:17px;padding:13px;margin-top:10px;text-align:left;color:var(--ink)}
+.profile-choice>span:nth-child(2){flex:1}.profile-choice b{display:block;font-size:15px}.profile-choice small{display:block;letter-spacing:0;font-size:11px;font-weight:500;color:var(--muted);margin-top:2px}
+/* avatares fixos no seletor: Kenia lilás/azul, Naty rosa/pêssego */
+.profile-choice[data-profile="admin"] .choice-avatar{background:linear-gradient(135deg,#ece4fb,#dff1fc);color:#7a5cc0}
+.profile-choice[data-profile="friend"] .choice-avatar{background:linear-gradient(135deg,#fde8f1,#ffe8d9);color:#c66594}
+.choice-arrow{font-size:26px;color:#a99aa2}
 
-<!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#d878a5"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Meu Treino">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css?v=21">
-<title>Meu Treino • Fitness</title>
-</head>
-<body>
-<header class="top"><div><small>SEU ESPAÇO FITNESS</small><h1>Oi, linda! <span>♡</span></h1><p id="todayLabel">Vamos cuidar de você hoje.</p></div></header>
-<div class="viewbar" id="viewBar"><div class="seg"><button type="button" data-view="self" class="on">Meus dados</button><button type="button" data-view="other" id="viewOtherBtn">Dados da Naty</button></div><span id="syncBadge" class="sync-badge">☁ sincronização desligada</span><p id="viewNote" class="view-note" hidden></p></div>
-<main id="app">
-<section id="home" class="page active">
-<button class="profile-switch-card" id="profileSwitchHome"><span class="profile-mini">♡</span><span>Treinando como <b id="activeProfileLabel">Kenia</b></span><span class="switch-link">Trocar</span></button><div class="hero"><div class="eyebrow">TREINO DO DIA</div><h2 id="todayWorkout">Carregando...</h2><p id="todayMeta"></p><select id="workoutPicker" class="picker" aria-label="Escolher o treino"></select><button class="primary" id="startToday">♡ Iniciar treino</button><button type="button" class="textbtn hero-link" id="swapBtn">💤 Descanso / trocar dias da semana</button></div>
-<div class="section-head"><h3>Sua semana</h3><span id="weekCount">0/6 concluídos</span></div><div class="week-filter"><button type="button" class="soft" id="weekPrev" aria-label="Semana anterior">‹</button><select id="weekSelect" aria-label="Escolher semana"></select><button type="button" class="soft" id="weekNext" aria-label="Próxima semana">›</button></div><div class="week-strip" id="weekStrip"></div>
-<div class="stats one"><article><strong id="totalSessions">0</strong><span>Treinos feitos</span></article></div>
-<div class="quote">“Pequenos passos também te levam longe.” <span>✿</span></div>
-<details class="opts"><summary>⚙ Opções e backup</summary><div class="settings">
-<div class="sync-box"><b>☁ Sincronização entre aparelhos</b>
-<p class="muted">Use os mesmos 3 dados em todos os aparelhos (celular e computador) para ver tudo em tempo real.</p>
-<input id="cloudProject" placeholder="ID do projeto Firebase" autocapitalize="off" autocomplete="off">
-<input id="cloudKey" placeholder="Chave da API (apiKey)" autocapitalize="off" autocomplete="off">
-<input id="cloudSecret" placeholder="Código secreto do grupo (8+ letras/números)" autocapitalize="off" autocomplete="off">
-<div class="water-actions"><button type="button" class="soft" id="cloudSave">Salvar e sincronizar</button><button type="button" class="soft" id="cloudOff">Desligar</button></div>
-<p class="muted" id="cloudStatus"></p><p class="muted" id="appVer"></p></div><button class="setting" id="snapOpen">🕘 Pontos de restauração (voltar para uma data)</button>
-<button class="setting" id="fixNaty">🛠 Corrigir peso e medidas da Naty (rodar de novo)</button>
-<button class="setting" id="fixDup">🧹 Corrigir dados duplicados da outra pessoa</button>
-<button class="setting" id="exportData">⇩ Exportar backup JSON</button><label class="setting file-setting">⇧ Importar backup JSON<input type="file" id="importData" accept=".json,application/json"></label><button class="setting" id="resetData">↻ Restaurar ficha original</button><p class="muted">Restaurar a ficha não apaga seu histórico nem sua água.</p></div></details>
-</section>
-<section id="workouts" class="page">
-<div class="section-head"><h2>Minha ficha</h2><button class="soft" id="addExercise">＋ Exercício</button></div>
-<div class="filters">
-<input id="search" placeholder="⌕ Buscar exercício, músculo ou equipamento">
-<div class="filter-grid"><select id="fDay"><option value="">Todos os dias</option></select><select id="fMuscle"><option value="">Todos os músculos</option></select><select id="fWorkout"><option value="">Todos os treinos</option></select><select id="fEquip"><option value="">Todos equipamentos</option></select><select id="fStatus"><option value="">Todos os status</option><option value="done">Concluídos</option><option value="pending">Pendentes</option><option value="fav">Favoritos</option><option value="custom">Personalizados</option></select></div>
-<div class="filter-foot"><span id="filterInfo">Todos os exercícios</span><button class="textbtn" id="clearFilters">Limpar filtros</button></div>
-</div><div id="workoutList"></div>
-</section>
-<section id="water" class="page">
-<h2>Hidratação</h2><p class="muted">Registre a água que você bebeu. Use as setas para registrar ou corrigir dias anteriores.</p>
-<div class="water-card">
-<div class="cal-head"><button type="button" class="soft" id="waterPrev" aria-label="Dia anterior">‹</button><b id="waterDayLabel"></b><button type="button" class="soft" id="waterNext" aria-label="Próximo dia">›</button></div>
-<div class="water-glass"><div class="water-fill" id="waterFill"></div><span id="waterPct">0%</span></div>
-<div class="water-total"><span id="waterTotal">0</span> ml</div>
-<p class="muted" id="waterGoalText"></p>
-<div class="water-quick"><button type="button" data-water="200">+200 ml</button><button type="button" data-water="300">+300 ml</button><button type="button" data-water="500">+500 ml</button><button type="button" data-water="1000">+1 L</button></div>
-<div class="water-custom"><input type="number" id="waterCustom" min="1" max="5000" step="50" placeholder="Outra quantidade (ml)"><button type="button" class="primary" id="waterAddCustom">Adicionar</button></div>
-<div class="water-actions"><button type="button" class="soft" id="waterUndo">↶ Desfazer último</button><button type="button" class="soft" id="waterGoalBtn">◎ Alterar meta</button></div>
-<div class="water-actions" style="margin-top:8px"><button type="button" class="soft" id="waterSetTotal">✎ Ajustar total do dia</button></div>
-</div>
-<h3>Lembrete de água</h3>
-<div class="water-card remind">
-<label class="switch-row"><span>Me avisar para beber água</span><input type="checkbox" id="remOn"></label>
-<div class="rem-grid"><label>A cada<select id="remEvery"><option value="30">30 min</option><option value="60">1 hora</option><option value="90">1h30</option><option value="120">2 horas</option><option value="180">3 horas</option></select></label><label>Das<input type="time" id="remFrom" value="08:00"></label><label>Até<input type="time" id="remTo" value="22:00"></label></div>
-<button type="button" class="soft" id="remTest">🔔 Testar alerta</button>
-<p class="muted" id="remNote"></p>
-</div>
-<h3>Últimos 7 dias</h3>
-<div class="water-card"><div class="water-week" id="waterWeek"></div></div>
-</section>
-<section id="weight" class="page">
-<h2>Peso</h2><p class="muted">Registre seu peso dia a dia e acompanhe sua meta.</p>
-<div class="water-card">
-<small>PESO ATUAL</small>
-<div class="weight-big"><span id="weightCurrent">—</span> <em>kg</em></div>
-<p class="muted" id="weightSince"></p>
-<div class="progress-track"><div id="weightBar"></div></div>
-<p class="muted weight-goal-text" id="weightGoalText"></p>
-<button type="button" class="soft" id="weightGoalBtn">◎ Definir meta</button>
-</div>
-<div class="water-card"><small>EVOLUÇÃO DO PESO</small><div class="wchart-wrap" id="wChartWrap"><canvas id="weightChart" height="220"></canvas></div><p class="muted" id="weightChartNote"></p></div>
-<div class="water-card">
-<div class="cal-head"><button type="button" class="soft" id="weightPrev" aria-label="Mês anterior">‹</button><b id="weightMonth"></b><button type="button" class="soft" id="weightNext" aria-label="Próximo mês">›</button></div>
-<div class="cal-grid" id="weightCal"></div>
-</div>
-<div class="water-card weight-write">
-<small>PESO DO DIA</small>
-<h3 id="weightDayLabel" class="weight-day"></h3>
-<div class="water-custom"><input type="text" inputmode="decimal" id="weightInput" placeholder="Ex.: 62,5 kg"><button type="button" class="primary" id="weightSave">Salvar</button></div>
-<button type="button" class="soft" id="weightRemove">🗑 Excluir peso deste dia</button>
-</div>
-<div class="water-card"><small>REGISTROS DE PESO</small><p class="muted" style="margin:6px 0 0">Toque em Editar para corrigir qualquer dia, inclusive os já passados.</p><div id="weightList"></div></div>
-<h2 class="meas-title">Medidas corporais</h2>
-<p class="muted">Meça 1 vez por semana, no mesmo dia e horário (de preferência em jejum), com a fita sem apertar a pele.</p>
-<div class="water-card"><small>ACOMPANHAMENTO SEMANAL</small><p class="meas-status" id="measStatus"></p></div>
-<div class="water-card meas-card">
-<small>REGISTRO DE MEDIDAS</small>
-<label class="fl">Data da medição<input type="date" id="measDate"></label>
-<div id="measForm"></div>
-<div class="water-actions"><button type="button" class="soft" id="measCopy">↻ Copiar a última</button><button type="button" class="soft" id="measRemove">Remover registro</button></div>
-<button type="button" class="primary" id="measSave" style="width:100%;margin-top:10px">Salvar medidas</button>
-</div>
-<div class="water-card"><small>EVOLUÇÃO POR MEDIDA</small><select id="measField" aria-label="Escolher medida"></select><div class="wchart-wrap" id="measChartWrap"><canvas id="measChart" height="200"></canvas></div><p class="muted" id="measChartNote"></p></div>
-<div class="water-card"><small>COMPARATIVO (cm)</small><div class="meas-table-wrap" id="measTable"></div></div>
-<div class="water-card"><small>HISTÓRICO SEMANAL</small><div id="measHistory"></div></div>
-</section>
-<section id="history" class="page"><h2>Histórico</h2><p class="muted">Suas sessões ficam guardadas neste aparelho.</p><div id="historyList"></div></section>
-<section id="progress" class="page"><h2>Seu progresso</h2>
-<div class="chips" id="progPeriod"><button type="button" data-p="4" class="on">4 semanas</button><button type="button" data-p="12">12 semanas</button><button type="button" data-p="26">6 meses</button><button type="button" data-p="all">Tudo</button></div>
-<h3 class="prog-h">Alertas e insights</h3><div id="progAlerts"></div>
-<h3 class="prog-h">Indicadores do período</h3><div class="kpis" id="progKpis"></div>
-<div class="chart-card"><h3>Metas semanais de peso</h3><p class="muted">Semana de quinta a quinta • a pesagem da quinta seguinte fecha a semana • meta: 1,5 kg</p><div id="progGoals"></div></div>
-<div class="chart-card"><h3>Constância</h3><p class="muted">Últimas 12 semanas, dia a dia</p><div class="heat-wrap" id="progHeat"></div><p class="muted heat-leg"><i class="hc l2"></i> treino completo <i class="hc l1"></i> parcial <i class="hc l0"></i> sem treino</p></div>
-<div class="chart-card"><h3>Treinos por semana</h3><p class="muted">Concluídos (colunas) e parciais (claro) × meta do plano</p><canvas id="chWeekly" height="190"></canvas></div>
-<div class="chart-card"><h3>Meta de peso por semana</h3><p class="muted">Histórico completo: cada semana vai de quinta a quinta. A pesagem da quinta seguinte fecha a semana anterior.</p><div id="goalChartWrap" style="width:100%;overflow-x:auto"><canvas id="chGoal" height="200"></canvas></div><p class="muted goal-leg"><i style="background:#c0556f"></i> não cumprida <i style="background:#2f8f5b"></i> cumprida <i style="background:#3f74bf"></i> superada <i style="background:#cfc3de"></i> sem registro</p></div>
-<div class="chart-card"><h3>Séries por grupo muscular</h3><p class="muted">Média por semana. Faixa de referência: 10 a 20 séries.</p><div id="progMuscle"></div></div>
-<div class="chart-card"><h3>Recordes recentes</h3><div id="progPRs"></div></div>
-<div class="chart-card"><h3>Evolução por exercício</h3><p class="muted">Compare até 5 exercícios no mesmo gráfico (ex.: Leg Press e Agachamento).</p>
-<div class="selected" id="exSelected"></div>
-<label class="field-label">Treino do dia (escolha os exercícios abaixo)</label><select id="progressGroup"></select>
-<div class="exchips" id="exChips"></div>
-<div class="wchart-wrap" id="chWrap"><canvas id="progressChart" height="230"></canvas></div><p id="chartNote" class="muted"></p></div>
-</section>
-<section id="session" class="page session-page"><div class="session-top"><button class="back" id="exitSession">‹</button><div><small id="sessionDay">TREINO</small><h2 id="sessionTitle">Treino</h2></div><button class="round" id="sessionTimer">⏱</button></div><div class="progress-track"><div id="sessionProgress"></div></div><p class="muted" id="sessionCount"></p><div id="exerciseSession"></div><div class="session-nav"><button class="soft" id="prevExercise">← Anterior</button><button class="primary" id="nextExercise">Próximo →</button></div></section>
-<section id="timerModal" class="modal hidden"><div class="modal-card"><button class="close" id="closeTimer">×</button><small>DESCANSO</small><div class="timer" id="timerDisplay">01:00</div><div class="timer-presets"><button data-time="30">30s</button><button data-time="45">45s</button><button data-time="60">60s</button><button data-time="90">90s</button><button data-time="120">120s</button></div><div class="timer-controls"><button class="soft" id="timerMinus">−15s</button><button class="primary" id="timerStart">Iniciar</button><button class="soft" id="timerPlus">＋15s</button></div><button class="textbtn" id="timerReset">Reiniciar</button><label class="auto"><input type="checkbox" id="autoRest"> Iniciar descanso ao concluir série</label></div></section>
-<section id="exModal" class="modal hidden"><div class="modal-card edit-card"><button class="close" id="exClose">×</button><small>FICHA</small><h3 id="exTitle">Exercício</h3>
-<label class="fl">Treino<select id="exWorkout"></select></label>
-<label class="fl">Nome<input id="exName"></label>
-<label class="fl">Grupo muscular<input id="exMuscle" list="muscleList"></label><datalist id="muscleList"></datalist>
-<label class="fl">Equipamento<input id="exEquip"></label>
-<div class="two"><label class="fl">Séries<input type="number" id="exSets" min="1" max="10"></label><label class="fl">Repetições<input id="exReps"></label></div>
-<button class="primary" id="exSave" style="width:100%;margin-top:12px">Salvar</button><button class="textbtn" id="exDelete">🗑 Remover da ficha</button></div></section>
-<section id="snapModal" class="modal hidden"><div class="modal-card edit-card"><button class="close" id="snapClose">×</button><small>PONTOS DE RESTAURAÇÃO</small><h3>Voltar para uma data</h3><p class="muted">O app guarda uma cópia por dia neste aparelho (a primeira abertura de cada dia, antes de sincronizar). Restaurar remove, em todos os aparelhos, o que foi registrado depois.</p><div id="snapListBody"></div></div></section>
-<section id="swapModal" class="modal hidden"><div class="modal-card edit-card"><button class="close" id="swapClose">×</button><small>ESTA SEMANA</small><h3>Descanso e troca de dias</h3>
-<p class="muted">Escolha o dia em que vai descansar e para qual dia o treino dele será movido. Vale só para a semana atual.</p>
-<label class="fl">Dia de descanso<select id="swapRest"></select></label>
-<label class="fl">Mover o treino para<select id="swapTo"></select></label>
-<p class="muted" id="swapPreview"></p>
-<button class="primary" id="swapApply" style="width:100%">Aplicar</button><button class="textbtn" id="swapReset">↺ Desfazer trocas desta semana</button></div></section>
-</main>
-<nav class="bottom-nav"><button data-page="home" class="nav active"><span>⌂</span>Início</button><button data-page="workouts" class="nav"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span>Treinos</button><button data-page="water" class="nav"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2c3.6 4.3 6 7.3 6 10.4a6 6 0 0 1-12 0c0-3.1 2.4-6.1 6-10.4z"/></svg></span>Água</button><button data-page="weight" class="nav"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15.5M8 19.5h8M5 7.5h14"/><path d="M5 7.5 2.8 14M5 7.5 7.2 14M2.8 14a2.2 2.2 0 0 0 4.4 0zM19 7.5 16.8 14M19 7.5 21.2 14M16.8 14a2.2 2.2 0 0 0 4.4 0z"/></svg></span>Peso</button><button data-page="history" class="nav"><span>▤</span>Histórico</button><button data-page="progress" class="nav"><span>↗</span>Progresso</button></nav>
-<section id="profilePicker" class="profile-picker hidden" aria-label="Selecionar perfil">
-  <div class="picker-card">
-    <small>MEU TREINO FITNESS</small>
-    <h2>Quem vai treinar hoje?</h2>
-    <p class="muted">Escolha seu perfil para separar histórico, cargas e evolução.</p>
-    <button class="profile-choice" data-profile="admin"><span class="choice-avatar">♡</span><span><b>Kenia</b><small>Administradora</small></span><span class="choice-arrow">›</span></button>
-    <button class="profile-choice" data-profile="friend"><span class="choice-avatar friend">♡</span><span><b>Naty</b><small>Usuária</small></span><span class="choice-arrow">›</span></button>
-  </div>
-</section>
-<div id="toast" role="status"></div>
-<script src="script.js?v=22"></script>
-</body></html>
+/* ===== v6 ===== */
+.hero .picker{background:#ffffff38;color:#fff;border:1px solid #ffffff80;margin:0 0 12px;font-weight:700;font-size:14px}.hero .picker option{color:#332a30}
+.hero .primary.paid{background:#fff;color:#2f8f5b}
+.week-filter{display:flex;gap:8px;margin-bottom:10px}.week-filter select{flex:1;font-size:13px}.week-filter .soft{width:44px;padding:0;font-size:22px}
