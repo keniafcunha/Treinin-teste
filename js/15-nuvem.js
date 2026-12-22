@@ -35,7 +35,7 @@ function stable(o){
 const histSort=(a,b)=>String(a.date).localeCompare(String(b.date))||String(a.id).localeCompare(String(b.id));
 
 function payload(s){
-    return 
+    return {
         history:[...(s.history||[])].sort(histSort),
         water:s.water||{},
         weight:s.weight||{},
