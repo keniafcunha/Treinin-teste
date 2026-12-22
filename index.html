@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#d878a5"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Meu Treino">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css?v=22">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="ícone-192.png"><link rel="stylesheet" href="style.css?v=22">
 <title>Meu Treino • Fitness</title>
 </head>
 <body>
@@ -12,7 +12,7 @@
 <div class="viewbar" id="viewBar"><div class="seg"><button type="button" data-view="self" class="on">Meus dados</button><button type="button" data-view="other" id="viewOtherBtn">Dados da Naty</button></div><span id="syncBadge" class="sync-badge">☁ sincronização desligada</span><p id="viewNote" class="view-note" hidden></p></div>
 <main id="app">
 <section id="home" class="page active">
-<button class="profile-switch-card" id="profileSwitchHome"><span class="profile-mini">♡</span><span>Treinando como <b id="activeProfileLabel">Kenia</b></span><span class="switch-link">Trocar</span></button><div class="hero"><div class="eyebrow">TREINO DO DIA</div><h2 id="todayWorkout">Carregando...</h2><p id="todayMeta"></p><select id="workoutPicker" class="picker" aria-label="Escolher o treino"></select><button class="primary" id="startToday">♡ Iniciar treino</button><button type="button" class="textbtn hero-link" id="notDoneBtn">✕ Marcar treino como não feito</button><button type="button" class="textbtn hero-link" id="swapBtn">💤 Descanso / trocar dias da semana</button></div>
+<button class="profile-switch-card" id="profileSwitchHome"><span class="profile-mini">♡</span><span>Treinando como <b id="activeProfileLabel">Kenia</b></span><span class="switch-link">Trocar</span></button><div class="hero"><div class="eyebrow">TREINO DO DIA</div><h2 id="todayWorkout">Carregando...</h2><p id="todayMeta"></p><select id="workoutPicker" class="picker" aria-label="Escolher o treino"></select><button class="primary" id="startToday">♡ Iniciar treino</button><button type="button" class="textbtn hero-link" id="swapBtn">💤 Descanso / trocar dias da semana</button></div>
 <div class="section-head"><h3>Sua semana</h3><span id="weekCount">0/6 concluídos</span></div><div class="week-filter"><button type="button" class="soft" id="weekPrev" aria-label="Semana anterior">‹</button><select id="weekSelect" aria-label="Escolher semana"></select><button type="button" class="soft" id="weekNext" aria-label="Próxima semana">›</button></div><div class="week-strip" id="weekStrip"></div>
 <div class="stats one"><article><strong id="totalSessions">0</strong><span>Treinos feitos</span></article></div>
 <div class="quote">“Pequenos passos também te levam longe.” <span>✿</span></div>
@@ -24,6 +24,8 @@
 <input id="cloudSecret" placeholder="Código secreto do grupo (8+ letras/números)" autocapitalize="off" autocomplete="off">
 <div class="water-actions"><button type="button" class="soft" id="cloudSave">Salvar e sincronizar</button><button type="button" class="soft" id="cloudOff">Desligar</button></div>
 <p class="muted" id="cloudStatus"></p><p class="muted" id="appVer"></p></div><button class="setting" id="snapOpen">🕘 Pontos de restauração (voltar para uma data)</button>
+<button class="setting" id="fixNaty">🛠 Corrigir peso e medidas da Naty (rodar de novo)</button>
+<button class="setting" id="fixDup">🧹 Corrigir dados duplicados da outra pessoa</button>
 <button class="setting" id="exportData">⇩ Exportar backup JSON</button><label class="setting file-setting">⇧ Importar backup JSON<input type="file" id="importData" accept=".json,application/json"></label><button class="setting" id="resetData">↻ Restaurar ficha original</button><p class="muted">Restaurar a ficha não apaga seu histórico nem sua água.</p></div></details>
 </section>
 <section id="workouts" class="page">
@@ -118,13 +120,11 @@
 <label class="fl">Equipamento<input id="exEquip"></label>
 <div class="two"><label class="fl">Séries<input type="number" id="exSets" min="1" max="10"></label><label class="fl">Repetições<input id="exReps"></label></div>
 <button class="primary" id="exSave" style="width:100%;margin-top:12px">Salvar</button><button class="textbtn" id="exDelete">🗑 Remover da ficha</button></div></section>
-<section id="snapModal" class="modal hidden"><div class="modal-card edit-card"><button class="close" id="snapClose">×</button><small>PONTOS DE RESTAURAÇÃO</small><h3>Voltar para uma data</h3><p class="muted">O app guarda uma cópia por dia neste aparelho. Restaurar só devolve o que estava no ponto e não existe mais; nada do que você registrou depois é apagado.</p><div id="snapListBody"></div></div></section>
+<section id="snapModal" class="modal hidden"><div class="modal-card edit-card"><button class="close" id="snapClose">×</button><small>PONTOS DE RESTAURAÇÃO</small><h3>Voltar para uma data</h3><p class="muted">O app guarda uma cópia por dia neste aparelho (a primeira abertura de cada dia, antes de sincronizar). Restaurar remove, em todos os aparelhos, o que foi registrado depois.</p><div id="snapListBody"></div></div></section>
 <section id="swapModal" class="modal hidden"><div class="modal-card edit-card"><button class="close" id="swapClose">×</button><small>ESTA SEMANA</small><h3>Descanso e troca de dias</h3>
-<p class="muted">Escolha até 2 dias de descanso e o que fazer com o treino de cada um. Vale só para a semana atual.</p>
-<label class="fl">Dia de descanso 1<select id="swapRest"></select></label>
-<label class="fl">Treino do dia 1 vai para<select id="swapTo"></select></label>
-<label class="fl">Dia de descanso 2 (opcional)<select id="swapRest2"></select></label>
-<label class="fl" id="swapTo2Wrap" hidden>Treino do dia 2 vai para<select id="swapTo2"></select></label>
+<p class="muted">Escolha o dia em que vai descansar e para qual dia o treino dele será movido. Vale só para a semana atual.</p>
+<label class="fl">Dia de descanso<select id="swapRest"></select></label>
+<label class="fl">Mover o treino para<select id="swapTo"></select></label>
 <p class="muted" id="swapPreview"></p>
 <button class="primary" id="swapApply" style="width:100%">Aplicar</button><button class="textbtn" id="swapReset">↺ Desfazer trocas desta semana</button></div></section>
 </main>
@@ -139,5 +139,21 @@
   </div>
 </section>
 <div id="toast" role="status"></div>
-<script src="script.js?v=23"></script>
+<script src="js/01-dados.js?v=23"></script>
+<script src="js/02-base.js?v=23"></script>
+<script src="js/03-semana-cardio.js?v=23"></script>
+<script src="js/04-inicio.js?v=23"></script>
+<script src="js/05-treinos-filtros.js?v=23"></script>
+<script src="js/06-historico.js?v=23"></script>
+<script src="js/07-progresso.js?v=23"></script>
+<script src="js/08-agua.js?v=23"></script>
+<script src="js/09-peso.js?v=23"></script>
+<script src="js/10-sessao.js?v=23"></script>
+<script src="js/11-filtros-ficha.js?v=23"></script>
+<script src="js/12-backup.js?v=23"></script>
+<script src="js/13-cronometro.js?v=23"></script>
+<script src="js/14-medidas.js?v=23"></script>
+<script src="js/15-nuvem.js?v=23"></script>
+<script src="js/16-snapshots.js?v=23"></script>
+<script src="js/17-init.js?v=23"></script>
 </body></html>
