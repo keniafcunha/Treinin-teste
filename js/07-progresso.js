@@ -18,7 +18,8 @@ function renderProgress(){
     renderPRs();
 
     /* evolução por exercício: treino do dia -> exercício */
-    const g={},addG=(k,n)=>{(g[k]=g[k]||new Set()).add(n);}   state.workouts.forEach(w=>w.exercises.forEach(e=>addG(wlabel(w.title),e.name)));
+    const g={},addG=(k,n)=>{(g[k]=g[k]||new Set()).add(n);}
+    state.workouts.forEach(w=>w.exercises.forEach(e=>addG(wlabel(w.title),e.name)));
     state.history.forEach(h=>(h.sets||[]).forEach(s=>addG(wlabel(h.title),s.name)));
     progressGroups=g;
 
