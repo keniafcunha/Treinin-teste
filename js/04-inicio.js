@@ -152,10 +152,21 @@ function renderHome(){
     if($("weekStrip").nextElementSibling!==wm)$("weekStrip").insertAdjacentElement("afterend",wm);
     const selDay=new Date(start);selDay.setDate(selDay.getDate()+wDay);
     const selKey=waterKey(selDay),selSt=workMark(selKey);
-    wm.innerHTML='<button type="button" class="soft'+(selSt==="n"?' on-n':'')+'" data-wm="n">✕ Treino não feito</button>';
+    wm.innerHTML='<button type="button" class="soft'+(selSt==="n"?' on-n':'')+'" data-wm="n">✕ Treino não feito</button><button type="button" class="soft" data-swaprest="1">💤 Descanso</button>';
     wm.onclick=e=>{
         const btn=e.target.closest("[data-wm]");
         if(!btn||viewing)return;
+        if(btn.dataset.swaprest){
+            const curW=effWeek(start),wo=curW[wDay];
+            if(!wo||!wo.exercises.length){toast("Este dia já é descanso 💤");return;}
+            const r=curW.findIndex(w=>w&&!w.exercises.length);
+            if(r<0){toast("Nenhum dia de descanso nesta semana");return;}
+            const swapK=waterKey(start),sw=(state.prefs.swaps=state.prefs.swaps||{});
+            (sw[swapK]=sw[swapK]||[]).push([wDay,r]);
+            pickedFor="";
+            save().then(()=>{render();toast("Descanso aplicado 💤 — treino foi para "+DAYS[r]);});
+            return;
+        }
         const c=(state.prefs.workMark=state.prefs.workMark||{});
         if(c[selKey]==="n")delete c[selKey];else c[selKey]="n";
         save().then(render);
