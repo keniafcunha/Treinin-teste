@@ -133,7 +133,7 @@ function renderHome(){
             part=!skip&&!done&&!!en&&(en.percent||0)>0,
             rest=!skip&&(mk==="r"||!wo||!wo.exercises.length);
         if(done&&wo&&wo.exercises.length)doneCount++;
-        strip+=`<div class="week-day ${weekOffset===0&&i===t?"today":""} ${i===wDay?"sel":""} ${done?"done":""} ${part?"part":""} ${rest?"rest":""} ${skip?"skip":""}" data-wday="${i}">${d}<b>${day.getDate()}</b>${rest?`<span class="wk zz">💤<i>Descanso</i></span>`:`<span class="wk">${skip?"✕":done?"✓":part?"◐":""}</span>``</div>`;
+        strip+=`<div class="week-day ${weekOffset===0&&i===t?"today":""} ${i===wDay?"sel":""} ${done?"done":""} ${part?"part":""} ${rest?"rest":""} ${skip?"skip":""}" data-wday="${i}">${d}<b>${day.getDate()}</b>${rest?`<span class="wk zz">💤<i>Descanso</i></span>`:`<span class="wk">${skip?"✕":done?"✓":part?"◐":""}</span>`}</div>`;
     });
 
     $("weekStrip").innerHTML=strip;
