@@ -134,18 +134,21 @@ function renderMeasures(){
     const dates=Object.keys(state.measures).sort(),
         todayKey=waterKey();
 
-    /* status semanal */
+    /* status mensal */
     if(!dates.length){
-        $("measStatus").textContent="Nenhuma medição ainda. Faça a primeira hoje e repita a cada 7 dias.";
+        $("measStatus").textContent="Nenhuma medição ainda. Faça a primeira hoje e repita a cada mês.";
     }else{
         const last=dates[dates.length-1],
             days=Math.round((keyToDate(todayKey)-keyToDate(last))/86400000),
-            next=keyToDate(last);
-        next.setDate(next.getDate()+7);
+            next=keyToDate(last),
+            ny=next.getFullYear(),nm=next.getMonth()+1,nd=next.getDate(),
+            dim=new Date(ny,nm+1,0).getDate();
+        next.setFullYear(ny,nm,Math.min(nd,dim));
+        const left=Math.ceil((next-keyToDate(todayKey))/86400000);
 
-        $("measStatus").textContent=days>=7?
-            `Última medição em ${keyBR(last)} (há ${days} dias). Já passou de 1 semana: hora de medir de novo!`:
-            `Última medição em ${keyBR(last)}. Próxima sugerida: ${next.toLocaleDateString("pt-BR")} (em ${7-days} dia(s)). ${dates.length} registro(s) no total.`;
+        $("measStatus").textContent=left<=0?
+            `Última medição em ${keyBR(last)} (há ${days} dias). Já passou de 1 mês: hora de medir de novo!`:
+            `Última medição em ${keyBR(last)}. Próxima sugerida: ${next.toLocaleDateString("pt-BR")} (em ${left} dia(s)). ${dates.length} registro(s) no total.`;
     }
 
     /* formulário (só recarrega quando muda a data ou os dados) */
@@ -193,7 +196,7 @@ function renderMeasures(){
         </table>`;
     }
 
-    /* histórico semanal */
+    /* histórico mensal */
     $("measHistory").innerHTML=dates.length?
         [...dates].reverse().map(d=>{
             const m=state.measures[d],
@@ -219,7 +222,7 @@ function drawMeasChart(){
     ctx.clearRect(0,0,W,H);
 
     if(!pts.length){
-        $("measChartNote").textContent="Salve suas medidas para ver a evolução semana a semana.";
+        $("measChartNote").textContent="Salve suas medidas para ver a evolução mês a mês.";
         return;
     }
 
