@@ -74,6 +74,8 @@ const CARDIO=[
 
 let cardioDay=null;
 const cardioState=k=>{const v=((state.prefs||{}).cardio||{})[k];return v===true||v==="d"?"d":(v||"");};
+let wDay=null;
+const workMark=k=>(((state.prefs||{}).workMark)||{})[k]||"";
 const CTYPES={Escada:CARDIO[0],Bike:CARDIO[1],Funcional:CARDIO[2]};
 const cardioPlan=(i,k)=>{const p=((state.prefs||{}).cardioPick||{})[k];return p&&CTYPES[p]?CTYPES[p]:CARDIO[i];};
 
