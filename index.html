@@ -139,29 +139,28 @@
   </div>
 </section>
 <div id="toast" role="status"></div>
-<script src="js/01-dados.js?v=26"></script>
-<script src="js/02-base.js?v=26"></script>
-<script src="js/03-semana-cardio.js?v=26"></script>
-<script src="js/04-inicio.js?v=26"></script>
-<script src="js/05-treinos-filtros.js?v=26"></script>
-<script src="js/06-historico.js?v=26"></script>
-<script src="js/07-progresso.js?v=26"></script>
-<script src="js/08-agua.js?v=26"></script>
-<script src="js/09-peso.js?v=26"></script>
-<script src="js/10-sessao.js?v=26"></script>
-<script src="js/11-filtros-ficha.js?v=26"></script>
-<script src="js/12-backup.js?v=26"></script>
-<script src="js/13-cronometro.js?v=26"></script>
-<script src="js/14-medidas.js?v=26"></script>
-<script src="js/15-nuvem.js?v=26"></script>
-<script src="js/16-snapshots.js?v=26"></script>
-<script src="js/17-init.js?v=26"></script>
+<script src="js/01-dados.js?v=27"></script>
+<script src="js/02-base.js?v=27"></script>
+<script src="js/03-semana-cardio.js?v=27"></script>
+<script src="js/04-inicio.js?v=27"></script>
+<script src="js/05-treinos-filtros.js?v=27"></script>
+<script src="js/06-historico.js?v=27"></script>
+<script src="js/07-progresso.js?v=27"></script>
+<script src="js/08-agua.js?v=27"></script>
+<script src="js/09-peso.js?v=27"></script>
+<script src="js/10-sessao.js?v=27"></script>
+<script src="js/11-filtros-ficha.js?v=27"></script>
+<script src="js/12-backup.js?v=27"></script>
+<script src="js/13-cronometro.js?v=27"></script>
+<script src="js/14-medidas.js?v=27"></script>
+<script src="js/15-nuvem.js?v=27"></script>
+<script src="js/16-snapshots.js?v=27"></script>
+<script src="js/17-init.js?v=27"></script>
 <script>
 (function(){
   function show(m){var d=document.getElementById("__errBox");if(!d){d=document.createElement("div");d.id="__errBox";d.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#b00020;color:#fff;font:12px/1.4 monospace;padding:8px;white-space:pre-wrap;max-height:40vh;overflow:auto";document.body.appendChild(d);}d.textContent+=(d.textContent?"\n":"")+m;}
   window.addEventListener("error",function(e){show("ERR "+e.message+" @ "+(e.filename||"").split("/").pop()+":"+e.lineno);});
   window.addEventListener("unhandledrejection",function(e){show("REJ "+((e.reason&&e.reason.message)||e.reason));});
-  setTimeout(function(){try{show("ok hist="+state.history.length+" workouts="+state.workouts.length+" titles="+JSON.stringify((state.workouts||[]).map(function(x){return x.title;})).slice(0,150));}catch(x){show("chk "+x.message);}},2500);
 })();
 </script>
 </body></html>
