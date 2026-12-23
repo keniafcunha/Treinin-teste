@@ -17,12 +17,14 @@ const sameEx=(s,e)=>s.exerciseId===e.id&&(!s.name||s.name===e.name);
 
 /* última carga: dia mais recente com série feita; no mesmo dia vale a maior carga */
 function lastLoad(name){
+    const norm=s=>String(s||"").trim().toLowerCase();
+    const target=norm(name);
     let best=null;
     state.history.forEach(h=>{
         if(session&&h.id===session.historyId)return;
         const k=waterKey(hDate(h));
         (h.sets||[]).forEach(s=>{
-            if(s.name!==name||!s.done)return;
+            if(norm(s.name)!==target||s.skipped)return;
             const w=num(s.weight),r=num(s.reps);
             if(w<=0&&r<=0)return;
             if(!best||k>best.k||(k===best.k&&(w>best.w||(w===best.w&&r>best.r))))best={k,w,r};
