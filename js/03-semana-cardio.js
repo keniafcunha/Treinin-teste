@@ -21,7 +21,7 @@ function openSwap(){
 }
 
 function bindSwap(){
-    $("swapBtn").onclick=openSwap;
+    if($("swapBtn"))$("swapBtn").onclick=openSwap;
     $("swapClose").onclick=()=>$("swapModal").classList.add("hidden");
     $("swapRest").onchange=$("swapTo").onchange=swapPreview;
 
