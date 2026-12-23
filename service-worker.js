@@ -1,5 +1,5 @@
 /* Troque o número da versão sempre que atualizar os arquivos do app */
-const CACHE="meu-treino-v45";
+const CACHE="meu-treino-v46";
 const ASSETS=["./","index.html","style.css","js/01-dados.js","js/02-base.js","js/03-semana-cardio.js","js/04-inicio.js","js/05-treinos-filtros.js","js/06-historico.js","js/07-progresso.js","js/08-agua.js","js/09-peso.js","js/10-sessao.js","js/11-filtros-ficha.js","js/12-backup.js","js/13-cronometro.js","js/14-medidas.js","js/15-nuvem.js","js/16-snapshots.js","js/17-init.js","manifest.json","ícone-192.png","ícone-512.png"];
 
 self.addEventListener("install",e=>{
