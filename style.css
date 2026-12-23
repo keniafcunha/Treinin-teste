@@ -242,6 +242,7 @@ body[data-theme="admin"]{--rest:#dcf0fc;--rest-ink:#4f86b8}
 .week-day.skip{background:#fdf0f2;color:#b9707f}
 .week-day.skip b{color:#8a4a58}
 .week-day.skip .wk{color:#c0556f}
+.cs-btns.week-marks{grid-template-columns:1fr;margin:8px 0 0}
 body.viewing [data-cs],body.viewing .cpick{display:none!important}
 
 .history-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
