@@ -211,11 +211,11 @@ function buildAlerts(){
         else if(avg>=goal)A.push({lvl:"good",ic:"💧",t:"Meta de água batida",x:`Média de ${fmt1(avg/1000)} L/dia nos últimos 7 dias.`});
     }
 
-    /* medidas semanais */
+    /* medidas mensais */
     const md=Object.keys(state.measures||{}).sort();
     if(md.length){
         const d=Math.round((today-keyToDate(md[md.length-1]))/dayMs);
-        if(d>=8)A.push({lvl:"info",ic:"📏",t:"Hora de medir de novo",x:`Última medição há ${d} dias. A evolução fica mais clara com registro semanal.`});
+        if(d>=30)A.push({lvl:"info",ic:"📏",t:"Hora de medir de novo",x:`Última medição há ${d} dias. A evolução fica mais clara com registro mensal.`});
     }
 
     /* sequência */
