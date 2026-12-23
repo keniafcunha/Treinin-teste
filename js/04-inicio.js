@@ -121,18 +121,46 @@ function renderHome(){
 
     const effShown=effWeek(start);
     let doneCount=0,strip="";
+    if(wDay==null)wDay=t;
     SHORT.forEach((d,i)=>{
         const day=new Date(start);day.setDate(day.getDate()+i);
         const wo=effShown[i],
             en=wo&&wo.exercises.length?bestEntry(wo,start):null,
-            done=!!en&&(en.percent||0)>=100,
-            part=!!en&&!done&&(en.percent||0)>0;
-        if(done)doneCount++;
-        const rest=!wo||!wo.exercises.length;
-        strip+=`<div class="week-day ${weekOffset===0&&i===t?"today":""} ${done?"done":""} ${part?"part":""} ${rest?"rest":""}">${d}<b>${day.getDate()}</b>${rest?`<span class="wk zz">💤<i>Descanso</i></span>`:`<span class="wk">${done?"✓":part?"◐":""}</span>`}</div>`;
+            histDone=!!en&&(en.percent||0)>=100,
+            mk=workMark(waterKey(day)),
+            skip=mk==="n",
+            done=!skip&&(mk==="d"||histDone),
+            part=!skip&&!done&&!!en&&(en.percent||0)>0,
+            rest=!skip&&(mk==="r"||!wo||!wo.exercises.length);
+        if(done&&wo&&wo.exercises.length)doneCount++;
+        strip+=`<div class="week-day ${weekOffset===0&&i===t?"today":""⟧ ${i===wDay?"sel":""⟧ ${done?"done":""⟧ ${part?"part":""⟧ ${rest?"rest":""⟧ ${skip?"skip":""⟧" data-wday="${i⟧">${d⟧<b>${day.getDate()⟧</b>${rest?`<span class="wk zz">💤<i>Descanso</i></span>⟫:`<span class="wk">${skip?"✕":done?"✓":part?"◐":""⟧</span>⟫⟫</div>⟫;
     });
 
     $("weekStrip").innerHTML=strip;
+    $("weekStrip").onclick=e=>{
+        const c=e.target.closest("[data-wday]");
+        if(!c)return;
+        wDay=+c.dataset.wday;
+        renderHome();
+    };
+    let wm=$("weekMarks");
+    if(!wm){
+        wm=document.createElement("div");
+        wm.id="weekMarks";
+        wm.className="cs-btns";
+    }
+    if($("weekStrip").nextElementSibling!==wm)$("weekStrip").insertAdjacentElement("afterend",wm);
+    const selDay=new Date(start);selDay.setDate(selDay.getDate()+wDay);
+    const selKey=waterKey(selDay),selSt=workMark(selKey);
+    wm.innerHTML=`<button type="button" class="soft ${selSt==="d"?"on-d":""⟧" data-wm="d">✓ Feito</button><button type="button" class="soft ${selSt==="n"?"on-n":""⟧" data-wm="n">✕ Não feito</button><button type="button" class="soft ${selSt==="r"?"on-r":""⟧" data-wm="r">💤 Descanso</button>⟫;
+    wm.onclick=e=>{
+        const btn=e.target.closest("[data-wm]");
+        if(!btn||viewing)return;
+        const c=(state.prefs.workMark=state.prefs.workMark||{}),v=btn.dataset.wm;
+        if(c[selKey]===v)delete c[selKey];else c[selKey]=v;
+        save().then(render);
+        toast(c[selKey]==="d"?"Treino marcado como feito":c[selKey]==="n"?"Treino marcado como não feito":c[selKey]==="r"?"Dia de descanso 💤":"Marcação removida");
+    };
     renderCardio(idx,start);
     $("weekCount").textContent=`${doneCount}/${plannedPerWeek()} concluídos`;
     $("totalSessions").textContent=state.history.filter(h=>(h.percent||0)>=100).length;
