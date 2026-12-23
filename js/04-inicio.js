@@ -129,9 +129,9 @@ function renderHome(){
             histDone=!!en&&(en.percent||0)>=100,
             mk=workMark(waterKey(day)),
             skip=mk==="n",
-            done=!skip&&(mk==="d"||histDone),
+            done=!skip&&histDone,
             part=!skip&&!done&&!!en&&(en.percent||0)>0,
-            rest=!skip&&(mk==="r"||!wo||!wo.exercises.length);
+            rest=!skip&&(!wo||!wo.exercises.length);
         if(done&&wo&&wo.exercises.length)doneCount++;
         strip+=`<div class="week-day ${weekOffset===0&&i===t?"today":""} ${i===wDay?"sel":""} ${done?"done":""} ${part?"part":""} ${rest?"rest":""} ${skip?"skip":""}" data-wday="${i}">${d}<b>${day.getDate()}</b>${rest?`<span class="wk zz">💤<i>Descanso</i></span>`:`<span class="wk">${skip?"✕":done?"✓":part?"◐":""}</span>`}</div>`;
     });
@@ -147,22 +147,23 @@ function renderHome(){
     if(!wm){
         wm=document.createElement("div");
         wm.id="weekMarks";
-        wm.className="cs-btns";
+        wm.className="cs-btns week-marks";
     }
     if($("weekStrip").nextElementSibling!==wm)$("weekStrip").insertAdjacentElement("afterend",wm);
     const selDay=new Date(start);selDay.setDate(selDay.getDate()+wDay);
     const selKey=waterKey(selDay),selSt=workMark(selKey);
-    wm.innerHTML=`<button type="button" class="soft ${selSt==="d"?"on-d":""}" data-wm="d">✓ Feito</button><button type="button" class="soft ${selSt==="n"?"on-n":""}" data-wm="n">✕ Não feito</button><button type="button" class="soft ${selSt==="r"?"on-r":""}" data-wm="r">💤 Descanso</button>`;
+    wm.innerHTML='<button type="button" class="soft'+(selSt==="n"?' on-n':'')+'" data-wm="n">✕ Treino não feito</button>';
     wm.onclick=e=>{
         const btn=e.target.closest("[data-wm]");
         if(!btn||viewing)return;
-        const c=(state.prefs.workMark=state.prefs.workMark||{}),v=btn.dataset.wm;
-        if(c[selKey]===v)delete c[selKey];else c[selKey]=v;
+        const c=(state.prefs.workMark=state.prefs.workMark||{});
+        if(c[selKey]==="n")delete c[selKey];else c[selKey]="n";
         save().then(render);
-        toast(c[selKey]==="d"?"Treino marcado como feito":c[selKey]==="n"?"Treino marcado como não feito":c[selKey]==="r"?"Dia de descanso 💤":"Marcação removida");
+        toast(c[selKey]==="n"?"Treino marcado como não feito":"Marcação removida");
     };
     renderCardio(idx,start);
     $("weekCount").textContent=`${doneCount}/${plannedPerWeek()} concluídos`;
     $("totalSessions").textContent=state.history.filter(h=>(h.percent||0)>=100).length;
     renderMonthStats();
+    if($("weekStrip").nextElementSibling!==wm)$("weekStrip").insertAdjacentElement("afterend",wm);
 }
