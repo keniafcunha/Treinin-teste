@@ -154,7 +154,7 @@ function renderHome(){
     const selKey=waterKey(selDay),selSt=workMark(selKey);
     wm.innerHTML='<button type="button" class="soft'+(selSt==="n"?' on-n':'')+'" data-wm="n">✕ Treino não feito</button><button type="button" class="soft" data-swaprest="1">💤 Descanso</button>';
     wm.onclick=e=>{
-        const btn=e.target.closest("[data-wm]");
+        const btn=e.target.closest("[data-wm],[data-swaprest]");
         if(!btn||viewing)return;
         if(btn.dataset.swaprest){
             const curW=effWeek(start),wo=curW[wDay];
