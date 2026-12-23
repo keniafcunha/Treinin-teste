@@ -237,6 +237,11 @@ body[data-theme="admin"]{--rest:#dcf0fc;--rest-ink:#4f86b8}
 .cardio-week{margin:10px 2px 0;font-size:13px;color:var(--muted)}
 .cs-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:10px 0 4px}.cs-btns .soft{padding:10px 4px;font-size:12px}
 .cs-btns .on-d{background:#2f8f5b;color:#fff}.cs-btns .on-n{background:#c0556f;color:#fff}.cs-btns .on-r{background:#8d7fb0;color:#fff}
+.week-day{cursor:pointer}
+.week-day.sel{outline:2px solid var(--pink);outline-offset:-2px}
+.week-day.skip{background:#fdf0f2;color:#b9707f}
+.week-day.skip b{color:#8a4a58}
+.week-day.skip .wk{color:#c0556f}
 body.viewing [data-cs],body.viewing .cpick{display:none!important}
 
 .history-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
