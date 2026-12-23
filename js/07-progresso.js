@@ -285,7 +285,8 @@ function weekGoal(thu){
 
 const goalLabel={
     miss:["Meta não atingida","✕"],
-    hit:["Meta atingida","✓ver:["Meta superada 🎉","★"],
+    hit:["Meta atingida","✓"],
+    over:["Meta superada 🎉","★"],
     wait:["Aguardando novo registro","…"]
 };
 
